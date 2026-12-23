@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#f4f1ea;--dim:#c3c0b8;--pan:rgba(16,17,19,.80);--line:rgba(244,241,234,.17);--red:#c7381f}
+:root{color-scheme:dark;--ink:#f4f1ea;--dim:#c3c0b8;--pan:rgba(16,17,19,.86);--line:rgba(244,241,234,.17);--red:#c7381f}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:#101113;color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0 14px;min-height:44px;cursor:pointer;border-radius:4px;white-space:nowrap}
@@ -15,7 +15,7 @@ h1,h2{font-family:"Noto Serif TC",serif;margin:0;line-height:1.15}
 #top{position:fixed;left:0;right:0;top:0;padding:16px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.55)}
 #top h1{font-size:34px;font-weight:900}#top p{margin:4px 0 0;font-size:15px;white-space:pre-line}#ltxt{white-space:pre-line}.bar{flex:none;width:1px;margin:8px 8px;background:var(--line)}#lost{position:fixed;inset:0;display:grid;place-content:center;background:#101113;z-index:9}
 #tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;pointer-events:auto;text-shadow:none}#tools button{background:var(--pan);font-size:15px;padding:0 12px}#tools button[aria-pressed=true]{background:var(--ink)}
-#dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(760px,calc(100% - 20px));background:var(--pan);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:8px;padding:8px}
+#dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(760px,calc(100% - 20px));background:var(--pan);border-radius:8px;padding:8px}
 .row{display:flex;align-items:center;gap:6px}.row+.row{margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
 .seg{display:flex;gap:2px}.sc{overflow-x:auto;scrollbar-width:none;flex:1}.sc::-webkit-scrollbar{display:none}.sc button{flex:none}
 #showb{margin-left:auto;background:var(--red);color:#fff;font-weight:700}#showb[aria-pressed=true]{background:#fff;color:#a32a14}
@@ -49,12 +49,12 @@ dialog{background:#191b1e;color:var(--ink);border:0;border-radius:8px;padding:22
 <div class="row" id="rs"><div class="seg sc" id="scenes"></div><button id="autob" aria-pressed="true">自動輪播</button></div>
 <div class="row" id="rc"><label for="cut">切開深度</label><input type="range" id="cut" min="0" max="100" value="62"></div>
 <div class="row" id="rf"><div class="seg sc" id="floors"></div></div>
-<div class="row" id="rv"><div class="seg sc" id="views"><button data-v="sw">護城河倒影</button><button data-v="alps">望向群山</button><button data-v="moon">月見櫓側</button><button data-v="bridge">紅橋</button><button data-v="roof">屋瓦近看</button><button data-v="sky">空拍</button></div></div>
+<div class="row" id="rv"><div class="seg sc" id="views"><button data-v="sw">護城河倒影</button><button data-v="alps">望向群山</button><button data-v="moon">月見櫓側</button><button data-v="bridge">紅橋</button><button data-v="roof">屋瓦近看</button><button data-v="wall">牆角近看</button><button data-v="sky">空拍</button></div></div>
 <div class="row" id="rw"><div class="seg sc"><span class="seg" id="seasons"></span><i class="bar"></i><span class="seg" id="wxs"></span></div></div>
 <div class="row" id="rt"><div class="t"><span id="clock">15:36</span><input type="range" id="hour" min="0" max="23.9" step="0.05" value="15.6" aria-label="時刻"><div class="seg" id="times"><button data-t="dawn">晨</button><button data-t="day">晝</button><button data-t="dusk">夕</button><button data-t="night">夜</button></div></div></div>
 </section>
 <dialog id="dlg"><h2>關於這個模型</h2>
-<p><b>操作：</b>拖曳旋轉，滾輪或雙指縮放。「入城」後拖曳轉頭，用左下搖桿或鍵盤 W A S D 走動，下方按鈕換樓層。</p>
+<p><b>操作：</b>拖曳旋轉，滾輪或雙指縮放；滑鼠指到（或雙指放在）想看的地方再放大，可以貼近到牆面和屋瓦前。「入城」後拖曳轉頭，用左下搖桿或鍵盤 W A S D 走動，下方按鈕換樓層。</p>
 <p><b>即時天氣：</b>按「現在」會依松本此刻的實況呈現：氣溫、風、能見度、積雪與天氣取自<a href="https://www.jma.go.jp/bosai/amedas/">日本氣象廳松本觀測站</a>（約 10 分鐘更新，畫面為加工後的表現），雲量取自 <a href="https://api.met.no/">MET Norway</a>（CC BY 4.0），備援為 <a href="https://open-meteo.com/">Open-Meteo</a>。連不上時會以晴天顯示。</p>
 <p><b>光線：</b>太陽、月亮的位置與月相依松本的經緯度與時間計算，天空顏色由大氣散射模型算出。深夜的投光比實際亮一些，方便看清楚。</p>
 <p><b>做法：</b>天守群依公開照片的比例與已知尺寸（大天守高 29.4 公尺、乾小天守約 13.9 公尺、石垣坡度約 57 度、地基 16 根木柱）用程式逐瓦建模，不是實測掃描，細部尺寸與室內陳設為推估與示意。</p>
@@ -63,5 +63,5 @@ dialog{background:#191b1e;color:var(--ink);border:0;border-radius:8px;padding:22
 <p>「日本名城與歷史」期末報告附屬作品。</p><form method="dialog"><button>回到松本城</button></form></dialog>
 <div id="load"><h2>松本城</h2><p id="ltxt">準備中</p><div><i id="bar"></i></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="./main.js?v=4"></script>
+<script type="module" src="./main.js?v=5"></script>
 </body></html>

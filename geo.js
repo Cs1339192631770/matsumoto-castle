@@ -1,6 +1,6 @@
 // 幾何工具：把面片依材質收集起來，最後合併成少量網格
 import * as THREE from 'three';
-export const SC={stone:[10.5,10.5],quoin:[1.7,1.7],board:[1.8,1.2],plaster:[4,4],plasterIn:[4,4],tile:[2.4,2.52],floor:[4,4],timber:[1.2,1.2],red:[2,2],dark:[2,2],metal:[1,1],blind:[1,.5],gravel:[3,3],white:[2,2],lamp:[1,1],glass:[1,1],gold:[1,1]};
+export const SC={stone:[10.5,10.5],quoin:[1.7,1.7],oni:[1.5,1.5],board:[1.8,1.2],plaster:[4,4],plasterIn:[4,4],tile:[2.4,2.52],floor:[4,4],timber:[1.2,1.2],red:[2,2],dark:[2,2],metal:[1,1],blind:[1,.5],gravel:[3,3],white:[2,2],lamp:[1,1],glass:[1,1],gold:[1,1]};
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const len=a=>Math.hypot(a[0],a[1],a[2]),nor=a=>{const l=len(a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
@@ -62,7 +62,7 @@ export class Bag{
     const G=new THREE.Group();
     for(const k in this.m){const g=this.m[k];if(!g.i.length)continue;const b=new THREE.BufferGeometry();
       b.setAttribute('position',new THREE.Float32BufferAttribute(g.p,3));b.setAttribute('normal',new THREE.Float32BufferAttribute(g.n,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(g.u,2));b.setAttribute('color',new THREE.Float32BufferAttribute(g.c,3));b.setIndex(g.i);
-      const m=new THREE.Mesh(b,mats[k]);m.name=k;m.castShadow=o.cast!==false&&k!=='glass';m.receiveShadow=true;G.add(m)}
+      const m=new THREE.Mesh(b,mats[k]);m.name=k;m.castShadow=o.cast!==false&&k!=='glass'&&k!=='cap';m.receiveShadow=true;G.add(m)}
     this.m={};return G;
   }
 }
