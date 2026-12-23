@@ -5,12 +5,12 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
-import {sky as astro,riseSet,scatter,sunTrans,phR,phM,makeLUT,fillLUT} from './env.js?v=3';
-import * as WE from './weather.js?v=3';
-import {U,patch} from './shaders.js?v=3';
-import {buildCastle,YB,FL,ST} from './castle.js?v=3';
-import * as W from './world.js?v=3';
-import {Sound} from './audio.js?v=3';
+import {sky as astro,riseSet,scatter,sunTrans,phR,phM,makeLUT,fillLUT} from './env.js?v=4';
+import * as WE from './weather.js?v=4';
+import {U,patch} from './shaders.js?v=4';
+import {buildCastle,YB,FL,ST} from './castle.js?v=4';
+import * as W from './world.js?v=4';
+import {Sound} from './audio.js?v=4';
 const $=i=>document.getElementById(i),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const touch=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,Q=new URLSearchParams(self.__q||'');
 const say=t=>{$('ltxt').textContent=t},pause=()=>new Promise(r=>setTimeout(r,20));
@@ -35,7 +35,7 @@ const plane=new THREE.Plane(new THREE.Vector3(0,0,-1),99);
 
 // ---------- 載入 ----------
 const TL=new THREE.TextureLoader(),names=['stone','stone_n','board','board_n','plaster','plaster_n','tile','tile_n','floor','floor_n','floor_r','timber','timber_n','grass','gravel','gravel_n','water_n','noise','bark'],tx={};let got=0;const all=names.length+4;
-const load=f=>new Promise((r,j)=>TL.load('tex/'+f+'?v=3',t=>{got++;$('bar').style.width=got/all*60+'%';r(t)},0,()=>j(new Error(f))));
+const load=f=>new Promise((r,j)=>TL.load('tex/'+f+'?v=4',t=>{got++;$('bar').style.width=got/all*60+'%';r(t)},0,()=>j(new Error(f))));
 async function boot(){
   say('載入石垣、黑漆板與屋瓦材質');
   await Promise.all([...names.map(async n=>{const t=await load(n+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=touch?4:8;if(!/_n$|_r$|noise/.test(n))t.colorSpace=THREE.SRGBColorSpace;tx[n]=t}),...['blossom','leaf','pine'].map(async n=>{const t=await load(n+'.webp');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;tx[n]=t})]);

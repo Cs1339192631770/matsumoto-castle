@@ -5,6 +5,7 @@ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b,k=1)=>[a[0]+b[0]*k,a[1
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const len=a=>Math.hypot(a[0],a[1],a[2]),nor=a=>{const l=len(a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
 export {sub,add,cross,dot,len,nor};
+let nb=0;/* 每根材料的尺寸差幾公釐，交接處就不會有兩個面疊在同一平面而閃爍 */
 let seed=5;export const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 export class Bag{
   constructor(){this.m={}}
@@ -30,8 +31,8 @@ export class Bag{
   }
   // 兩點之間的方料；木紋沿長邊
   beam(k,a,b,w,h,o={}){
-    const D=sub(b,a),L=len(D),d=nor(D);let s=Math.abs(d[1])>.99?(o.side||[1,0,0]):nor(cross(d,o.up||[0,1,0]));const t=nor(cross(s,d)),g=this.g(k),sc=SC[k]||[1,1],r=[rnd(),rnd()];
-    const c=(e,x,y)=>add(add(add(a,d,e*L),s,x*w/2),t,y*h/2),cl=o.col??1;
+    const D=sub(b,a),L=len(D),d=nor(D),jt=(Math.abs(d[1])>.7?1:Math.abs(d[0])>.7?0:2)*.009+((++nb*.6180339)%1)*.003;w+=jt;h+=jt;const je=jt*.35/Math.max(L,.05);let s=Math.abs(d[1])>.99?(o.side||[1,0,0]):nor(cross(d,o.up||[0,1,0]));const t=nor(cross(s,d)),g=this.g(k),sc=SC[k]||[1,1],r=[rnd(),rnd()];
+    const c=(e,x,y)=>add(add(add(a,d,(e+(e?je:-je))*L),s,x*w/2),t,y*h/2),cl=o.col??1;
     const f=(p,n,wd,lg)=>{const q=g.p.length/3;p.forEach((v,j)=>{g.p.push(...v);g.n.push(...n);const x=(j==1||j==2)?wd:0,y=j>1?lg:0;g.u.push(x/sc[0]+r[0],y/sc[1]+r[1]);g.c.push(cl,cl,cl)});const m=cross(sub(p[1],p[0]),sub(p[3],p[0]));dot(m,n)<0?g.i.push(q,q+2,q+1,q,q+3,q+2):g.i.push(q,q+1,q+2,q,q+2,q+3)};
     const N=v=>v.map(x=>-x);
     f([c(0,-1,1),c(0,1,1),c(1,1,1),c(1,-1,1)],t,w,L);f([c(0,-1,-1),c(0,1,-1),c(1,1,-1),c(1,-1,-1)],N(t),w,L);

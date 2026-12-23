@@ -1,5 +1,5 @@
 // 松本城天守群：依照片比例與公開尺寸重建（單位：公尺；x 東、z 南、y 上；石垣頂為 0）
-import {Bag,add,nor,cross,sub,rnd} from './geo.js?v=3';
+import {Bag,add,nor,cross,sub,rnd} from './geo.js?v=4';
 export const YB=4.6,YW=-1.9;                       // 石垣頂、水面（相對本丸地面）
 const prof=q=>.62*q+.38*q*q;
 const SIDE={S:{u:[1,0,0],o:[0,0,1]},N:{u:[-1,0,0],o:[0,0,-1]},E:{u:[0,0,-1],o:[1,0,0]},W:{u:[0,0,1],o:[-1,0,0]}};
@@ -19,7 +19,9 @@ export function buildCastle(){
       for(let i=0;i<n;i++)for(let j=0;j<4;j++){const a=o+i*5+j,b=a+1,c=a+5,d=c+1;const t=cross(sub(g.p.slice(b*3,b*3+3),g.p.slice(a*3,a*3+3)),sub(g.p.slice(c*3,c*3+3),g.p.slice(a*3,a*3+3))),nn=g.n.slice(a*3,a*3+3);(t[0]*nn[0]+t[1]*nn[1]+t[2]*nn[2])<0?g.i.push(a,c,b,b,c,d):g.i.push(a,b,c,b,d,c)}
       if(k0===0){const q=g.p.length/3,p=F.P(e,M+.03,yAt(e,0)-.005);g.p.push(...p);g.n.push(...F.o);g.u.push(0,0);g.c.push(.95,.95,.95);for(let j=0;j<=7;j++){const A=j/7*6.2832;g.p.push(p[0]+F.u[0]*Math.cos(A)*.098,p[1]+Math.sin(A)*.098,p[2]+F.u[2]*Math.cos(A)*.098);g.n.push(...F.o);g.u.push(.1,.1);g.c.push(.55,.55,.55)}
         for(let j=0;j<7;j++)g.i.push(q,q+1+j,q+2+j)}}}
-  function ridge(pts,w=.22,h=.24,oni=1,k='tile'){for(let i=0;i<pts.length-1;i++){ext.beam(k,pts[i],pts[i+1],w,h,{col:.6});ext.beam(k,add(pts[i],[0,h/2+.03,0]),add(pts[i+1],[0,h/2+.03,0]),w*.62,.09,{col:.85})}
+  function ridge(pts,w=.22,h=.24,oni=1,k='tile'){const nl=Math.max(3,Math.round(h/.07)),lh=h/nl; // 熨斗瓦一層層疊起，最上面蓋圓瓦
+    for(let i=0;i<pts.length-1;i++)for(let j=0;j<nl;j++){const y=-h/2+lh*(j+.5),f=.94-.16*(j/(nl-1));ext.beam(k,add(pts[i],[0,y-lh*.18,0]),add(pts[i+1],[0,y-lh*.18,0]),w*f*.84,lh*.5,{col:.34,open:i>0});ext.beam(k,add(pts[i],[0,y+lh*.2,0]),add(pts[i+1],[0,y+lh*.2,0]),w*f*1.06,lh*.5,{col:.66+.1*rnd(),open:i>0})}
+    ext.tube(k,pts.map(p=>add(p,[0,h/2+.02,0])),w*.34,8,.8);
     if(oni){const a=pts[0],d=nor(sub(a,pts[1])),e=add(a,d,.05);ext.beam(k,add(e,[0,-h*.55,0]),add(e,[0,h*1.05,0]),w*1.75,.16,{side:nor(cross(d,[0,1,0])),col:.55});ext.beam(k,add(e,[0,h*.7,0]),add(e,[0,h*1.6,0]).map((v,i)=>v+d[i]*.12),w*.5,.1,{col:.8})}}
   // 一面屋坡：L 半長、M 中心到簷口、K 坡深、half(k) 坡面在深度 k 的半長
   function slope(F,L,M,K,yf,o){
@@ -115,7 +117,7 @@ export function buildCastle(){
   // ===== 內部 =====
   FL.forEach((f,i)=>{const B=inn[i],x=f.x-.29,z=f.z-.29,top=[4.55,7.95,10.25,12.8,16.95,21.2][i],nf=i<5?FL[i+1].y:0,hole=(h,y,up,k,c)=>{ // 樓板留樓梯口
       const X=h?[-x,h[0]-HX,h[0]+HX,x]:[-x,x],Q=h?[-z,h[1]-HZ,h[1]+HZ,z]:[-z,z];for(let a=0;a<X.length-1;a++)for(let b=0;b<Q.length-1;b++)if(!(h&&a==1&&b==1))B.quad(k,[X[a],y,Q[b]],[X[a+1],y,Q[b]],[X[a+1],y,Q[b+1]],[X[a],y,Q[b+1]],[0,up,0],c)};
-    hole(i?ST[i-1]:null,f.y,1,'floor',1);if(i<5){hole(ST[i],top-.16,-1,'timber',.42);if(nf>top+.1){const h=ST[i];for(const [a,b,c,d] of[[-HX,-HZ,HX,-HZ],[-HX,HZ,HX,HZ],[-HX,-HZ,-HX,HZ],[HX,-HZ,HX,HZ]])B.quad('timber',[h[0]+a,top-.16,h[1]+b],[h[0]+c,top-.16,h[1]+d],[h[0]+c,nf,h[1]+d],[h[0]+a,nf,h[1]+b],[-(a+c),0,-(b+d)],.6)}}
+    hole(i?ST[i-1]:null,f.y,1,'floor',1);if(i<5){hole(ST[i],top-.16,-1,'timber',.42);if(nf>top+.1){const h=ST[i];for(const [a,b,c,d] of[[-HX,-HZ,HX,-HZ],[-HX,HZ,HX,HZ],[-HX,-HZ,-HX,HZ],[HX,-HZ,HX,HZ]])B.quad('timber',[h[0]+a,top-.16,h[1]+b],[h[0]+c,top-.16,h[1]+d],[h[0]+c,nf-.2,h[1]+d],[h[0]+a,nf-.2,h[1]+b],[-(a+c),0,-(b+d)],.6)}}
     if(i){const h=ST[i-1];for(const [a,b,c,d] of[[-HX,-HZ,HX,-HZ],[-HX,HZ,HX,HZ],[-HX,-HZ,-HX,HZ],[HX,-HZ,HX,HZ]]){B.quad('timber',[h[0]+a,f.y,h[1]+b],[h[0]+c,f.y,h[1]+d],[h[0]+c,f.y-.2,h[1]+d],[h[0]+a,f.y-.2,h[1]+b],[-(a+c),0,-(b+d)],.7);
         if(!(b==HZ&&d==HZ)){B.beam('timber',[h[0]+a,f.y+.82,h[1]+b],[h[0]+c,f.y+.82,h[1]+d],.07,.07);B.beam('timber',[h[0]+a,f.y+.42,h[1]+b],[h[0]+c,f.y+.42,h[1]+d],.05,.05)}}
       for(const a of[-HX,HX])for(const b of[-HZ,HZ])B.beam('timber',[h[0]+a,f.y,h[1]+b],[h[0]+a,f.y+.95,h[1]+b],.09,.09)}
@@ -146,15 +148,15 @@ export function buildCastle(){
   // ===== 辰巳附櫓 =====
   const box4=(cx,cz,a,b,y0,yb,y1,sp,o={})=>{for(const s of o.s||'SNEW'){const F=fr(s,cx,cz),ns=s=='S'||s=='N',L=ns?a:b,m=ns?b:a,w=(sp&&sp[s])||[];wall(F,L,m,y0,yb,y1,[...w,...(o.lp?loops(L,o.lp,w):[])],{solid:1})}};
   box4(11.6,5.7,3.7,3.2,0,2.2,4.1,{S:[win(-1.4,.95,2.6,3.35),win(1.6,.95,2.6,3.35)]},{lp:1.35,s:'SNE'});box4(11.6,5.7,3.2,2.75,4.4,6.4,7.4,{S:[win(.2,.9,5.4,6.2)]},{lp:5.6,s:'SNE'});
-  skirt(11.6,5.7,3.7+1.4,3.2+1.4,1.9,3.85,1.05,{sides:'SNE',ov:1.4,skip:['SW','NW']});irimoya(11.6,5.7,3.2+1.4,2.75+1.4,7.05,2.7,1.5,'x',{ov:1.4,gs:.6});ishi(fr('S',11.6,5.7),3.2,2.6,1.9);
+  skirt(11.6,5.7,3.7+1.4,3.2+1.33,1.8,3.85,1.05,{sides:'SNE',ov:1.4,skip:['SW','NW']});irimoya(11.6,5.7,3.2+1.4,2.75+1.4,7.05,2.7,1.5,'x',{ov:1.4,gs:.6});ishi(fr('S',11.6,5.7),3.2,2.6,1.9);
   // ===== 月見櫓：三面開敞、朱漆迴廊 =====
   {const cx=18.7,cz=5.9,a=3.35,b=2.7,y=-.05;for(const s of'SNE'){const F=fr(s,cx,cz),ns=s!='E',L=ns?a:b,m=ns?b:a;wall(F,L,m-.02,-2,-2,y-.15,s=='S'?[win(.3,.9,-1.2,-.55)]:[],{solid:1});
       ext.beam('timber',F.P(-L-.9,m+.45,y-.1),F.P(L+.9,m+.45,y-.1),.95,.12,{col:.9});
       for(const h of[.28,.52,.8])ext.beam('red',F.P(-L-.95,m+.86,y+h),F.P(L+.95,m+.86,y+h),h>.7?.09:.06,h>.7?.09:.06);for(let e=-L-.85;e<=L+.86;e+=(2*L+1.7)/5)ext.beam('red',F.P(e,m+.86,y-.1),F.P(e,m+.86,y+.92),.09,.09,{side:F.u});
       for(let e=-L;e<=L+.01;e+=2*L/3)ext.beam('timber',F.P(e,m-.1,y),F.P(e,m-.1,y+3.3),.2,.2,{side:F.u,col:.8});ext.beam('timber',F.P(-L,m-.1,y+2.05),F.P(L,m-.1,y+2.05),.14,.18,{col:.75});
-      ext.quad('plaster',F.P(-L,m-.02,y+2.14),F.P(L,m-.02,y+2.14),F.P(L,m-.02,y+3.5),F.P(-L,m-.02,y+3.5),F.o,[1,1,.5,.5]);tsu.quad('plasterIn',F.P(-L,m-.2,y+2.14),F.P(L,m-.2,y+2.14),F.P(L,m-.2,y+3.5),F.P(-L,m-.2,y+3.5),F.o.map(v=>-v));
+      ext.quad('plaster',F.P(-L,m-.02,y+2.14),F.P(L,m-.02,y+2.14),F.P(L,m-.02,y+3.5),F.P(-L,m-.02,y+3.5),F.o,[1,1,.5,.5]);tsu.quad('plasterIn',F.P(-L,m-.24,y+2.14),F.P(L,m-.24,y+2.14),F.P(L,m-.24,y+3.5),F.P(-L,m-.24,y+3.5),F.o.map(v=>-v));
       for(let k=0;k<3;k++)if(k!=1){const u0=-L+2*L/3*k+.1,u1=u0+2*L/3-.2;ext.quad('timber',F.P(u0,m-.12,y),F.P(u0+(u1-u0)*.42,m-.12,y),F.P(u0+(u1-u0)*.42,m-.12,y+1.98),F.P(u0,m-.12,y+1.98),F.o,.8);tsu.quad('timber',F.P(u0,m-.15,y),F.P(u0+(u1-u0)*.42,m-.15,y),F.P(u0+(u1-u0)*.42,m-.15,y+1.98),F.P(u0,m-.15,y+1.98),F.o.map(v=>-v),.8);for(let h=.1;h<1.95;h+=.13)ext.beam('timber',F.P(u0,m-.1,y+h),F.P(u0+(u1-u0)*.42,m-.1,y+h),.03,.03,{open:1,col:.6})}}
-    tsu.quad('floor',[cx-a,y,cz-b],[cx+a,y,cz-b],[cx+a,y,cz+b],[cx-a,y,cz+b],[0,1,0],1.5);ext.quad('timber',[cx-a-1,y-.17,cz-b-1],[cx+a+1,y-.17,cz-b-1],[cx+a+1,y-.17,cz+b+1],[cx-a-1,y-.17,cz+b+1],[0,-1,0],.5);
+    tsu.quad('floor',[cx-a,y,cz-b],[cx+a,y,cz-b],[cx+a,y,cz+b],[cx-a,y,cz+b],[0,1,0],1.5);ext.quad('timber',[cx-a-1,y-.2,cz-b-1],[cx+a+1,y-.2,cz-b-1],[cx+a+1,y-.2,cz+b+1],[cx-a-1,y-.2,cz+b+1],[0,-1,0],.5);
     for(const s of[-1,1])tsu.grid('timber',1,8,(u,v)=>[cx-a+2*a*u,y+2.95+.95*Math.sin(v*1.57),cz+s*b*(1-v)],[0,-1,0],(u,v)=>[v*2.8,u*6.6],()=>1);for(let q=-a;q<=a;q+=.95)for(const s of[-1,1])for(let k=0;k<6;k++){const f=v=>[cx+q,y+2.9+.95*Math.sin(v*1.57),cz+s*b*(1-v)];tsu.beam('timber',f(k/6),f((k+1)/6),.07,.09,{open:1,col:.7})}
     tsu.quad('plasterIn',[cx-a-.02,y,cz-b],[cx-a-.02,y,cz+b],[cx-a-.02,y+3.9,cz+b],[cx-a-.02,y+3.9,cz-b],[1,0,0],.95);
     // 寄棟屋根
@@ -166,13 +168,13 @@ export function buildCastle(){
   // ===== 乾小天守 =====
   {const cx=-3,cz=-18.6;box4(cx,cz,4.9,4.6,-.4,1.8,3.5,{W:[win(-1.6,.9,2.25,2.95),win(2,.9,2.25,2.95)],N:[win(0,.9,2.25,2.95)]},{lp:1.1});box4(cx,cz,4.6,4.3,3.8,5.7,6.9,{W:[win(0,1.6,4.7,5.6,{aw:1,br:1})],N:[win(-1,1.6,4.7,5.6,{aw:1,br:1})],E:[win(1,1.6,4.7,5.6,{aw:1,br:1})]},{lp:4.9});box4(cx,cz,3.2,2.9,7.9,9.3,10.4,{W:[win(0,.9,8.4,9.1)],S:[win(0,.9,8.4,9.1)],N:[win(0,.9,8.4,9.1)],E:[win(0,.9,8.4,9.1)]},{lp:8.75});
     skirt(cx,cz,6.3,6.0,1.7,3.2,.95,{ov:1.4});skirt(cx,cz,6.0,5.7,2.8,6.4,1.7,{ov:1.4});irimoya(cx,cz,4.6,4.3,10.0,2.9,1.5,'x',{ov:1.4,shachi:1,gs:.62});for(const [s,e,w] of[['W',-3.6,4.9],['W',3.6,4.9],['N',3.9,4.6],['N',-3.9,4.6]])ishi(fr(s,cx,cz),w,e,1.9);
-    for(const y of[0,3.8,7.9])oth.quad('floor',[cx-4.3,y,cz-4],[cx+4.3,y,cz-4],[cx+4.3,y,cz+4],[cx-4.3,y,cz+4],[0,1,0]);for(const x of[-2.7,-.9,.9,2.7])for(const z of[-2.4,0,2.4])oth.tube('timber',[[cx+x,0,cz+z],[cx+x,4,cz+z],[cx+x,7.8,cz+z]],.17,8)}
-  for(const [cx,cz,a,b,ys] of[[11.6,5.7,3.4,2.9,[.2,4.4]],[-2.6,-11.5,3,2.6,[0,3.9]]])for(const y of ys){oth.quad('floor',[cx-a,y,cz-b],[cx+a,y,cz-b],[cx+a,y,cz+b],[cx-a,y,cz+b],[0,1,0]);oth.quad('timber',[cx-a,y-.15,cz-b],[cx+a,y-.15,cz-b],[cx+a,y-.15,cz+b],[cx-a,y-.15,cz+b],[0,-1,0],.5)}
+    for(const y of[.03,3.8,7.9])oth.quad('floor',[cx-4.3,y,cz-4],[cx+4.3,y,cz-4],[cx+4.3,y,cz+4],[cx-4.3,y,cz+4],[0,1,0]);for(const x of[-2.7,-.9,.9,2.7])for(const z of[-2.4,0,2.4])oth.tube('timber',[[cx+x,0,cz+z],[cx+x,4,cz+z],[cx+x,7.8,cz+z]],.17,8)}
+  for(const [cx,cz,a,b,ys] of[[11.6,5.7,3.4,2.9,[.2,4.4]],[-2.6,-11.5,3,2.6,[.04,3.9]]])for(const y of ys){oth.quad('floor',[cx-a,y,cz-b],[cx+a,y,cz-b],[cx+a,y,cz+b],[cx-a,y,cz+b],[0,1,0]);oth.quad('timber',[cx-a,y-.15,cz-b],[cx+a,y-.15,cz-b],[cx+a,y-.15,cz+b],[cx-a,y-.15,cz+b],[0,-1,0],.5)}
   // ===== 石垣（野面積，坡度約 57°，角落算木積） =====
   const baseM=base;const bat=h=>.42*h+.034*h*h;
   function stone(x0,x1,z0,z1,yt,yb,crn='1111',base=baseM){const H=yt-yb,cx=(x0+x1)/2,cz=(z0+z1)/2;for(const s of'SNEW'){const F=fr(s,cx,cz),ns=s=='S'||s=='N',L=(ns?x1-x0:z1-z0)/2,m=(ns?z1-z0:x1-x0)/2;base.grid('stone',14,9,(u,v)=>{const h=H*(1-v),d=bat(h),e=(u*2-1)*(L+d);return F.P(e,m+d,yb+H*v)},[F.o[0],.45,F.o[2]],(u,v,q)=>[(u*2-1)*(L+bat(H*(1-v)))+cx*3+m,q[1]*1.16],(u,v)=>.55+.45*Math.min(1,v*3.2))}
-    base.quad('stone',[x0,yt,z0],[x1,yt,z0],[x1,yt,z1],[x0,yt,z1],[0,1,0],.8);let q=0;for(const sx of[-1,1])for(const sz of[-1,1]){if(crn[q++]=='0')continue;const X=sx<0?x0:x1,Zc=sz<0?z0:z1;for(let h=0,i=0;h<H;i++){const st=.42+.2*rnd(),h2=Math.min(H,h+st),lx=i%2?1.25+.5*rnd():.6+.15*rnd(),lz=i%2?.6+.15*rnd():1.25+.5*rnd(),c=.62+.4*rnd(),p=.05,g=.022,P=(hh,ax,az)=>[X+sx*(bat(hh)+p)-sx*ax,yt-hh,Zc+sz*(bat(hh)+p)-sz*az],a=h+g,b=h2-g;
-          base.quad('quoin',P(a,0,0),P(a,lx,0),P(b,lx,0),P(b,0,0),[0,.4,sz],c);base.quad('quoin',P(a,0,0),P(a,0,lz),P(b,0,lz),P(b,0,0),[sx,.4,0],c*.96);base.quad('quoin',P(a,0,0),P(a,lx,0),P(a,lx,.4),P(a,0,.4),[0,1,0],c);base.quad('quoin',P(a,0,0),P(a,0,lz),P(a,.4,lz),P(a,.4,0),[0,1,0],c);h=h2}}}
-  const yb=-YB+YW-1.2;stone(-8.3,8.3,-9.2,9.2,0,yb);stone(7.6,15.6,2.2,9.15,-.02,yb,'0001',base2);stone(14.8,22.3,2.9,8.9,-1.95,yb,'0011',base2);stone(-6.2,1,-14.6,-8,-.2,yb,'0000');stone(-8.2,2.2,-23.5,-13.7,-.4,yb,'1010');
+    base.quad('stone',[x0,yt,z0],[x1,yt,z0],[x1,yt,z1],[x0,yt,z1],[0,1,0],.8);let q=0;for(const sx of[-1,1])for(const sz of[-1,1]){if(crn[q++]=='0')continue;const X=sx<0?x0:x1,Zc=sz<0?z0:z1;for(let h=0,i=0;h<H;i++){const st=.42+.2*rnd(),h2=Math.min(H,h+st),lx=i%2?1.25+.5*rnd():.6+.15*rnd(),lz=i%2?.6+.15*rnd():1.25+.5*rnd(),c=.42+.5*rnd(),p=.045+.04*rnd(),g=.014,P=(hh,ax,az)=>[X+sx*(bat(hh)+p)-sx*ax,yt-hh,Zc+sz*(bat(hh)+p)-sz*az],a=h+g,b=h2-g;
+          base.quad('quoin',P(a,0,0),P(a,lx,0),P(b,lx,0),P(b,0,0),[0,.4,sz],c);base.quad('quoin',P(a,0,0),P(a,0,lz),P(b,0,lz),P(b,0,0),[sx,.4,0],c*.96);base.quad('quoin',P(a,0,0),P(a,lx,0),P(a,lx,.4),P(a,0,.4),[0,1,0],c);base.quad('quoin',P(a,0,.4),P(a,0,lz),P(a,.4,lz),P(a,.4,.4),[0,1,0],c);h=h2}}}
+  const yb=-YB+YW-1.2;stone(-8.3,8.3,-9.2,9.2,0,yb);stone(7.6,15.6,2.2,9.15,-.04,yb,'0001',base2);stone(14.8,22.3,2.9,8.9,-1.95,yb,'0011',base2);stone(-6.2,1,-14.6,-8,-.2,yb,'0000');stone(-8.2,2.2,-23.5,-13.7,-.4,yb,'1010');
   return{ext,base,base2,found,inn,oth,tsu,fr,skirt,irimoya,wall,slope}
 }
