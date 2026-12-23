@@ -1,9 +1,9 @@
 // 城外環境：地形、護城河、樹木、群山、天空、天鵝、粒子
 import * as THREE from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
-import {Bag,rnd} from './geo.js?v=7';
-import {U,NOISE,patch} from './shaders.js?v=7';
-import {YB,YW} from './castle.js?v=7';
+import {Bag,rnd} from './geo.js?v=8';
+import {U,NOISE,patch} from './shaders.js?v=8';
+import {YB,YW} from './castle.js?v=8';
 const ISLE=[[-27,-66],[-27,-28],[-10,-27],[-9,9],[23,9.5],[36,27],[62,27],[62,38],[96,38],[96,-66]];
 const MOAT=[[-44,-84],[-54,-60],[-55,-20],[-53,8],[-45,30],[-28,46],[0,53],[40,55],[110,55],[110,-84]];
 const inP=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!=(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};

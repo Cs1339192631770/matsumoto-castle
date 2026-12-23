@@ -5,12 +5,12 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
-import {sky as astro,riseSet,scatter,sunTrans,phR,phM,makeLUT,fillLUT} from './env.js?v=7';
-import * as WE from './weather.js?v=7';
-import {U,SH,patch} from './shaders.js?v=7';
-import {buildCastle,YB,FL,ST} from './castle.js?v=7';
-import * as W from './world.js?v=7';
-import {Sound} from './audio.js?v=7';
+import {sky as astro,riseSet,scatter,sunTrans,phR,phM,makeLUT,fillLUT} from './env.js?v=8';
+import * as WE from './weather.js?v=8';
+import {U,SH,patch} from './shaders.js?v=8';
+import {buildCastle,YB,FL,ST} from './castle.js?v=8';
+import * as W from './world.js?v=8';
+import {Sound} from './audio.js?v=8';
 const $=i=>document.getElementById(i),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const touch=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,Q=new URLSearchParams(self.__q||'');
 const say=t=>{$('ltxt').textContent=t},pause=()=>new Promise(r=>setTimeout(r,20));
@@ -35,7 +35,7 @@ const plane=new THREE.Plane(new THREE.Vector3(0,0,-1),99);
 
 // ---------- 載入 ----------
 const TL=new THREE.TextureLoader(),names=['stone','stone_n','board','board_n','plaster','plaster_n','tile','tile_n','floor','floor_n','floor_r','timber','timber_n','grass','gravel','gravel_n','water_n','noise','bark'],tx={};let got=0;const all=names.length+4;
-const load=f=>new Promise((r,j)=>TL.load('tex/'+f+'?v=7',t=>{got++;$('bar').style.width=got/all*60+'%';r(t)},0,()=>j(new Error(f))));
+const load=f=>new Promise((r,j)=>TL.load('tex/'+f+'?v=8',t=>{got++;$('bar').style.width=got/all*60+'%';r(t)},0,()=>j(new Error(f))));
 async function boot(){
   say('載入石垣、黑漆板與屋瓦材質');
   await Promise.all([...names.map(async n=>{const t=await load(n+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=touch?4:8;if(!/_n$|_r$|noise/.test(n))t.colorSpace=THREE.SRGBColorSpace;tx[n]=t}),...['blossom','leaf','pine'].map(async n=>{const t=await load(n+'.webp');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;tx[n]=t})]);
@@ -49,7 +49,7 @@ async function boot(){
     timber:S({map:tx.timber,normalMap:tx.timber_n,ns:.55,roughness:.62,color:new THREE.Color(.95,.95,.95)},I),floor:S({map:tx.floor,normalMap:tx.floor_n,roughnessMap:tx.floor_r,roughness:.86,color:new THREE.Color(.95,.80,.66),ns:.5},I),plasterIn:S({map:tx.plaster,roughness:.9,color:new THREE.Color(.92,.86,.76)},I),
     lamp:S({color:0xffe2b0,emissive:0xffb35a,emissiveIntensity:1.5},I),blind:S({color:0x8f7a45,roughness:.8},I),gold:S({color:0xc79a3c,roughness:.32,metalness:.8},I),glass:new THREE.MeshStandardMaterial({color:0xbfd4d8,transparent:true,opacity:.13,roughness:.06,depthWrite:false})};
     m.blind.onBeforeCompile=(f=>s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=.55+.6*step(.35,fract(vWP.y*42.));')})(m.blind.onBeforeCompile);m.blind.customProgramCacheKey=()=>'blind'+cut;
-    m.cap.vertexColors=false;m.rib=m.ribL=m.tile;if(cut)for(const k in m){m[k].clippingPlanes=[plane];m[k].clipShadows=true}return m};
+    m.cap.vertexColors=false;m.rib=m.ribL=m.tile;for(const k of['board','plaster','tile'])m[k].shadowSide=THREE.DoubleSide;if(cut)for(const k in m){m[k].clippingPlanes=[plane];m[k].clipShadows=true}return m};
   const MC=make(true),ME=make(false);
   Object.assign(ME,{grass:S({map:tx.grass,normalMap:tx.gravel_n,ns:1.3,roughness:1},{macro:1,st:.3,wetk:.24,ls:1}),blade:S({roughness:.75,side:THREE.DoubleSide},{st:.2,wind:0,leaf:1}),gravel:S({map:tx.gravel,normalMap:tx.gravel_n,roughness:.95,ns:.5,color:new THREE.Color(.82,.79,.75)},{macro:1,st:.3,snow:.94,wetk:.45,pud:1}),bark:S({map:tx.bark,roughness:.95,color:new THREE.Color(1.3,1.2,1.15)},{st:.15,wind:.05,wetk:.4,ls:1}),shrub:S({map:tx.grass,color:new THREE.Color(.72,.95,.7),roughness:1},{st:.35,ls:1}),
     mtn:patch(new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),{mtn:1,snow:0,far:1}),town:patch(new THREE.MeshStandardMaterial({color:0xd6d2ca,roughness:.9,vertexColors:true}),{st:.5,far:1})});
@@ -65,7 +65,7 @@ async function boot(){
     const v=hr.map(o=>o.visible),rh=ribH.map(o=>o.visible),rl=ribL.map(o=>o.visible);hr.forEach(o=>o.visible=false);ribH.forEach(o=>o.visible=false);ribL.forEach(o=>o.visible=true);U.uLQ.value=1;wref.apply(wt,a);U.uLQ.value=0;hr.forEach((o,i)=>o.visible=v[i]);ribH.forEach((o,i)=>o.visible=rh[i]);ribL.forEach((o,i)=>o.visible=rl[i])};
   const swans=W.buildSwans(ME);scene.add(swans);const P=W.makeParticles(touch?1300:2400),SN=W.makeParticles(touch?5200:11000),RN=W.makeRain(touch?3800:8000);SN.u.uKind.value=3;SN.u.uC.value.setRGB(.86,.9,.97);SN.u.uC2.value.setRGB(1,1,1);for(const q of[P,SN,RN]){q.o.layers.set(1);scene.add(q.o)}const caps=[];scene.traverse(o=>{if(o.name=='cap')caps.push(o);if(o.name=='rib')ribH.push(o);if(o.name=='ribL')ribL.push(o)});for(const o of T.L){if(o.tw)hr.push(o.tw);for(const n of['near','far'])if(o[n])o[n].renderOrder=3}for(const g of[...inn,...cg.children.filter(g=>g.children.some(m=>m.name=='floor'))])g.traverse(o=>o.renderOrder=1);far.traverse(o=>o.renderOrder=4);wt.renderOrder=2;const GR=W.buildGrass(ME.blade,low?2500:touch?6500:15000);GR.traverse(o=>o.layers.set(1));scene.add(GR);cam.layers.enable(1);
   // ---------- 燈光 ----------
-  const sun=new THREE.DirectionalLight(0xffffff,3);sun.shadow.mapSize.setScalar(low?1024:touch?2048:Math.min(4096,renderer.capabilities.maxTextureSize/2));sun.castShadow=true;sun.shadow.bias=-.0004;sun.shadow.normalBias=.05;scene.add(sun,sun.target);const hemi=new THREE.HemisphereLight(0xffffff,0x554433,.3);scene.add(hemi);
+  const sun=new THREE.DirectionalLight(0xffffff,3);sun.shadow.mapSize.setScalar(low?1024:touch?2048:Math.min(4096,renderer.capabilities.maxTextureSize/2));sun.castShadow=true;sun.shadow.bias=-.00012;sun.shadow.normalBias=.04;scene.add(sun,sun.target);const hemi=new THREE.HemisphereLight(0xffffff,0x554433,.3);scene.add(hemi);
   const pl=[0,1].map(()=>{const l=new THREE.PointLight(0xffb468,0,22,1.6);scene.add(l);return l});
   const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene(),es2=W.makeSky(LT);es.add(es2.mesh);let ert=null;
   let lutE=1e9,lutB=1,shK=1e9,snowB=0,night=0,elev=30,sunV=new THREE.Vector3(),bmv=5e-6,moonK=0;const GN=e=>e>8?1:e>0?lerp(1.9,1,e/8):e>-6?lerp(6.5,1.9,(e+6)/6):6.5+Math.min(8,(-6-e)*1.4),lum=c=>c[0]*.21+c[1]*.72+c[2]*.07;
