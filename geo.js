@@ -62,7 +62,7 @@ export class Bag{
     const G=new THREE.Group();
     for(const k in this.m){const g=this.m[k];if(!g.i.length)continue;const b=new THREE.BufferGeometry();
       b.setAttribute('position',new THREE.Float32BufferAttribute(g.p,3));b.setAttribute('normal',new THREE.Float32BufferAttribute(g.n,3));b.setAttribute('uv',new THREE.Float32BufferAttribute(g.u,2));b.setAttribute('color',new THREE.Float32BufferAttribute(g.c,3));b.setIndex(g.i);
-      const m=new THREE.Mesh(b,mats[k]);m.name=k;m.castShadow=o.cast!==false&&k!=='glass'&&k!=='cap';m.receiveShadow=true;G.add(m)}
+      const m=new THREE.Mesh(b,mats[k]);m.name=k;m.castShadow=o.cast!==false&&k!=='glass'&&k!=='cap'&&k!=='rib';m.receiveShadow=true;G.add(m)}
     this.m={};return G;
   }
 }

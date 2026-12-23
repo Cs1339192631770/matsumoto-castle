@@ -1,5 +1,5 @@
 // 松本城天守群：依照片比例與公開尺寸重建（單位：公尺；x 東、z 南、y 上；石垣頂為 0）
-import {Bag,add,nor,cross,sub,rnd} from './geo.js?v=5';
+import {Bag,add,nor,cross,sub,rnd} from './geo.js?v=6';
 export const YB=4.6,YW=-1.9;                       // 石垣頂、水面（相對本丸地面）
 const prof=q=>.62*q+.38*q*q;
 const SIDE={S:{u:[1,0,0],o:[0,0,1]},N:{u:[-1,0,0],o:[0,0,-1]},E:{u:[0,0,-1],o:[1,0,0]},W:{u:[0,0,1],o:[-1,0,0]}};
@@ -14,12 +14,12 @@ export function buildCastle(){
   const ext=new Bag(),base=new Bag(),base2=new Bag(),found=new Bag(),inn=[0,1,2,3,4,5].map(()=>new Bag()),oth=new Bag(),tsu=new Bag(),eaves=[];
   // ---------- 屋頂 ----------
   function ribs(F,M,yAt,list,r=.1){ // 丸瓦
-    const g=ext.g('tile');for(const [e,k0,k1] of list){if(k1-k0<.18)continue;const n=Math.max(2,Math.round((k1-k0)/.75)),o=g.p.length/3,sh=.62+.3*rnd();
+    for(const [key,S] of[['rib',7],['ribL',4]]){const g=ext.g(key),Z=S+1;for(const [e,k0,k1] of list){if(k1-k0<.18)continue;const n=Math.max(2,Math.round((k1-k0)/.75)),o=g.p.length/3,sh=.62+.3*(Math.abs(Math.sin(e*91.7+k1*37.3+M*5.1)*4375.85)%1);
       for(let i=0;i<=n;i++){const k=k0+(k1-k0)*i/n,y=yAt(e,k),y2=yAt(e,k+.05),sl=(y2-y)/.05,c=1/Math.hypot(1,sl),N=[F.o[0]*sl*c,c,F.o[2]*sl*c],p=F.P(e,M-k,y);
-        for(let j=0;j<=7;j++){const A=j/7*Math.PI,a=Math.cos(A),b=Math.sin(A),d=[F.u[0]*a+N[0]*b,N[1]*b,F.u[2]*a+N[2]*b];g.p.push(p[0]+d[0]*r,p[1]+d[1]*r,p[2]+d[2]*r);g.n.push(...d);g.u.push(j*.0114,k/c/2.52);g.c.push(sh,sh,sh)}}
-      for(let i=0;i<n;i++)for(let j=0;j<7;j++){const a=o+i*8+j,b=a+1,c=a+8,d=c+1;const t=cross(sub(g.p.slice(b*3,b*3+3),g.p.slice(a*3,a*3+3)),sub(g.p.slice(c*3,c*3+3),g.p.slice(a*3,a*3+3))),nn=g.n.slice(a*3,a*3+3);(t[0]*nn[0]+t[1]*nn[1]+t[2]*nn[2])<0?g.i.push(a,c,b,b,c,d):g.i.push(a,b,c,b,d,c)}
-      if(k0===0){const q=g.p.length/3,p=F.P(e,M+.03,yAt(e,0)-.005);g.p.push(...p);g.n.push(...F.o);g.u.push(0,0);g.c.push(.95,.95,.95);for(let j=0;j<=12;j++){const A=j/12*6.2832;g.p.push(p[0]+F.u[0]*Math.cos(A)*.098,p[1]+Math.sin(A)*.098,p[2]+F.u[2]*Math.cos(A)*.098);g.n.push(...F.o);g.u.push(.1,.1);g.c.push(.55,.55,.55)}
-        for(let j=0;j<12;j++)g.i.push(q,q+1+j,q+2+j)}}}
+        for(let j=0;j<=S;j++){const A=j/S*Math.PI,a=Math.cos(A),b=Math.sin(A),d=[F.u[0]*a+N[0]*b,N[1]*b,F.u[2]*a+N[2]*b];g.p.push(p[0]+d[0]*r,p[1]+d[1]*r,p[2]+d[2]*r);g.n.push(...d);g.u.push(j*.08/S,k/c/2.52);g.c.push(sh,sh,sh)}}
+      for(let i=0;i<n;i++)for(let j=0;j<S;j++){const a=o+i*Z+j,b=a+1,c=a+Z,d=c+1;const t=cross(sub(g.p.slice(b*3,b*3+3),g.p.slice(a*3,a*3+3)),sub(g.p.slice(c*3,c*3+3),g.p.slice(a*3,a*3+3))),nn=g.n.slice(a*3,a*3+3);(t[0]*nn[0]+t[1]*nn[1]+t[2]*nn[2])<0?g.i.push(a,c,b,b,c,d):g.i.push(a,b,c,b,d,c)}
+      if(k0===0&&S==7){const g=ext.g('tile'),q=g.p.length/3,p=F.P(e,M+.03,yAt(e,0)-.005);g.p.push(...p);g.n.push(...F.o);g.u.push(0,0);g.c.push(.95,.95,.95);for(let j=0;j<=12;j++){const A=j/12*6.2832;g.p.push(p[0]+F.u[0]*Math.cos(A)*.098,p[1]+Math.sin(A)*.098,p[2]+F.u[2]*Math.cos(A)*.098);g.n.push(...F.o);g.u.push(.1,.1);g.c.push(.55,.55,.55)}
+        for(let j=0;j<12;j++)g.i.push(q,q+1+j,q+2+j)}}}}
   function ridge(pts,w=.22,h=.24,oni=1,k='tile'){const nl=Math.max(3,Math.round(h/.07)),lh=h/nl; // 熨斗瓦一層層疊起，最上面蓋圓瓦
     for(let i=0;i<pts.length-1;i++)for(let j=0;j<nl;j++){const y=-h/2+lh*(j+.5),f=.94-.16*(j/(nl-1));ext.beam(k,add(pts[i],[0,y-lh*.18,0]),add(pts[i+1],[0,y-lh*.18,0]),w*f*.84,lh*.5,{col:.34,open:i>0});ext.beam(k,add(pts[i],[0,y+lh*.2,0]),add(pts[i+1],[0,y+lh*.2,0]),w*f*1.06,lh*.5,{col:.66+.1*rnd(),open:i>0})}
     ext.tube(k,pts.map(p=>add(p,[0,h/2+.02,0])),w*.34,8,.8);
