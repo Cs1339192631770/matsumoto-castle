@@ -1,9 +1,9 @@
 // 城外環境：地形、護城河、樹木、群山、天空、天鵝、粒子
 import * as THREE from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
-import {Bag,rnd} from './geo.js?v=6';
-import {U,NOISE,patch} from './shaders.js?v=6';
-import {YB,YW} from './castle.js?v=6';
+import {Bag,rnd} from './geo.js?v=7';
+import {U,NOISE,patch} from './shaders.js?v=7';
+import {YB,YW} from './castle.js?v=7';
 const ISLE=[[-27,-66],[-27,-28],[-10,-27],[-9,9],[23,9.5],[36,27],[62,27],[62,38],[96,38],[96,-66]];
 const MOAT=[[-44,-84],[-54,-60],[-55,-20],[-53,8],[-45,30],[-28,46],[0,53],[40,55],[110,55],[110,-84]];
 const inP=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!=(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
@@ -46,7 +46,7 @@ export function buildTrees(mats,low){
   // 依位置分區：鏡頭外不畫；近的用細緻版，遠的用葉片少而大的版本
   const put=(k,o,sd,list,mat)=>{const CS=k=='wood'?150:46;sd.forEach((s,i)=>{const v=tree(s,o),cell={};list.forEach((p,j)=>{if(j%sd.length==i)(cell[Math.round(p[0]/CS)+','+Math.round(p[2]/CS)]??=[]).push(p)});
     for(const c in cell){const sel=cell[c],mk=(geo,m,cast)=>{if(!geo)return null;const im=new THREE.InstancedMesh(geo,m,sel.length);sel.forEach((p,j)=>{e.set(0,p[3]*6.28,0);q.setFromEuler(e);mx.compose(new THREE.Vector3(p[0],p[1],p[2]),q,new THREE.Vector3(p[4],p[4]*(.92+.16*p[3]),p[4]));im.setMatrixAt(j,mx);if(m!==mats.bark&&k!='pine'){const v=.82+.36*((p[3]*7.3)%1),h=((p[3]*13.7)%1-.5)*.22;im.setColorAt(j,new THREE.Color(v*(1+h),v,v*(1-h*.4)))}});im.castShadow=cast;im.receiveShadow=m===mats.bark;im.computeBoundingSphere();im.boundingSphere.radius+=1.5;G.add(im);return im};
-      const near=mk(v.g,mat,false),far=mk(v.f,mat,k!='wood'),tr=mk(v.t,mats.bark,k!='wood'),tw=mk(v.tw,mats.bark,false),bs=(far||tr).boundingSphere;L.push({k,near,far,tw,c:bs.center.clone(),r:bs.radius})}})};
+      const near=mk(v.g,mat,true),far=mk(v.f,mat,k!='wood'),tr=mk(v.t,mats.bark,k!='wood'),tw=mk(v.tw,mats.bark,false),bs=(far||tr).boundingSphere;L.push({k,near,far,tw,c:bs.center.clone(),r:bs.radius})}})};
   const upd=(p,bare)=>{for(const o of L){const lf=!bare||o.k=='pine',n=lf&&o.near&&p.distanceTo(o.c)-o.r<30;if(o.near)o.near.visible=!!n;o.far.visible=lf&&!n;if(o.tw)o.tw.visible=!lf||!!n}};
   const C=[],P=[],W=[];const mo=smooth(MOAT,8);
   for(let i=0;i<mo.length;i+=2){const a=mo[i],c=mo[(i+1)%mo.length],l=Math.hypot(c[0]-a[0],c[1]-a[1])||1;let n=[(c[1]-a[1])/l,-(c[0]-a[0])/l];if(inP(MOAT,a[0]+n[0]*2,a[1]+n[1]*2))n=[-n[0],-n[1]];const d=9+rnd()*3,x=a[0]+n[0]*d,z=a[1]+n[1]*d;const view=(x<-38&&z>14&&z<62)||(x>-38&&x<12&&z>46);if(view&&rnd()<.62)continue;(rnd()<.74?C:P).push([x,-.75,z,rnd(),.95+.5*rnd()])}
@@ -116,7 +116,7 @@ export function makeRain(n){const g=new THREE.BufferGeometry(),p=new Float32Arra
 export function buildGrass(mat,n){const P=[],N=[],C=[],I=[];for(let i=0;i<7;i++){const a=rnd()*6.283,r=rnd()*.13,x=Math.cos(a)*r,z=Math.sin(a)*r,h=.16+rnd()*.22,w=.011+rnd()*.008,b=(rnd()-.5)*.20,c=(rnd()-.5)*.20,ux=Math.cos(a*3)*w,uz=Math.sin(a*3)*w,k=P.length/3;P.push(x-ux,0,z-uz,x+ux,0,z+uz,x+b*.4+ux*.7,h*.6,z+c*.4+uz*.7,x+b*.4-ux*.7,h*.6,z+c*.4-uz*.7,x+b,h,z+c);for(let q=0;q<5;q++)N.push(b*.8,1,c*.8);const t=.8+rnd()*.4;C.push(.45*t,.45*t,.45*t,.45*t,.45*t,.45*t,.9*t,.9*t,.9*t,.9*t,.9*t,.9*t,1.25*t,1.25*t,1.1*t);I.push(k,k+1,k+2,k,k+2,k+3,k+3,k+2,k+4)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P.length/3*2),2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);
   const cells={},m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),mo=smooth(MOAT,8);let j=0,gd=0;while(j<n&&gd++<n*12){let x,z;if(rnd()<.55){x=-78+rnd()*50;z=28+rnd()*46}else{const a=mo[Math.floor(rnd()*mo.length)];x=a[0]+(rnd()-.5)*30;z=a[1]+(rnd()-.5)*30}if(inP(MOAT,x,z))continue;let dm=99;for(let k=0;k<mo.length;k+=1){const d=Math.hypot(mo[k][0]-x,mo[k][1]-z);if(d<dm)dm=d}if(dm>2.5&&dm<7.6||dm<.8)continue;const s=.7+rnd()*.8;m.compose(new THREE.Vector3(x,-.76,z),q.setFromEuler(e.set(0,rnd()*6.28,0)),new THREE.Vector3(s,s,s));const ck=Math.round(x/22)+','+Math.round(z/22);(cells[ck]??=[]).push(m.clone());j++}
-  const GG=new THREE.Group(),cl=[];for(const c in cells){const l=cells[c],im=new THREE.InstancedMesh(g,mat,l.length);l.forEach((v,i)=>im.setMatrixAt(i,v));im.receiveShadow=true;im.computeBoundingSphere();GG.add(im);cl.push(im)}GG.userData.upd=p=>{for(const o of cl)o.visible=p.distanceTo(o.boundingSphere.center)-o.boundingSphere.radius<48};return GG}
+  const GG=new THREE.Group(),cl=[];for(const c in cells){const l=cells[c],im=new THREE.InstancedMesh(g,mat,l.length);l.forEach((v,i)=>im.setMatrixAt(i,v));im.receiveShadow=true;im.computeBoundingSphere();GG.add(im);cl.push(im)}GG.userData.upd=p=>{for(const o of cl)o.visible=p.distanceTo(o.boundingSphere.center)-o.boundingSphere.radius<26};return GG}
 
 // ---------- 簷口水滴：雨水沿瓦溝流下，或積雪融化時滴落 ----------
 export function makeDrips(E,y,n){const g=new THREE.BufferGeometry(),p=[],e=[],s=[];for(let i=0;i<n;i++){const q=E[Math.floor(rnd()*E.length)],r=rnd();for(let k=0;k<2;k++){p.push(q[0],q[1]+y,q[2]);e.push(k);s.push(r)}}g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('e',new THREE.Float32BufferAttribute(e,1));g.setAttribute('s',new THREE.Float32BufferAttribute(s,1));

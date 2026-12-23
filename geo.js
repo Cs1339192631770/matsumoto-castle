@@ -56,6 +56,7 @@ export class Bag{
     g.p.push(...P([0,0],th));g.n.push(...o);g.u.push(0,0);g.c.push(col,col,col);
     pts.forEach(p=>{g.p.push(...P(p,th));g.n.push(...o);g.u.push(p[0],p[1]);g.c.push(col,col,col)});
     const m=cross(sub(P(pts[0],0),c),sub(P(pts[1],0),c)),fl=dot(m,o)<0,N=pts.length;for(let i=0;i<N;i++){const a=q+1+i,b=q+1+(i+1)%N;fl?g.i.push(q,b,a):g.i.push(q,a,b)}
+    {const q2=g.p.length/3;g.p.push(...P([0,0],0));g.n.push(...o.map(v=>-v));g.u.push(0,0);g.c.push(col*.8,col*.8,col*.8);pts.forEach(p=>{g.p.push(...P(p,0));g.n.push(...o.map(v=>-v));g.u.push(p[0],p[1]);g.c.push(col*.8,col*.8,col*.8)});for(let i=0;i<N;i++){const a=q2+1+i,b=q2+1+(i+1)%N;fl?g.i.push(q2,a,b):g.i.push(q2,b,a)}}
     for(let i=0;i<N;i++){const a=pts[i],b=pts[(i+1)%N],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];this.quad(k,P(a,0),P(b,0),P(b,th),P(a,th),add([0,mid[1],0],u,mid[0]),col*.8)}
   }
   build(mats,o={}){

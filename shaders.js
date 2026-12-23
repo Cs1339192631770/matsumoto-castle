@@ -3,7 +3,12 @@ import * as THREE from 'three';
 export const U={uWB:{value:new THREE.Color(1,1,1)},uSnow:{value:0},uNoise:{value:null},uFlood:{value:0},uShow:{value:0},uT:{value:0},uSceneA:{value:0},uSceneB:{value:0},uMix:{value:0},uCut:{value:0},uSnowLine:{value:60},uVeg:{value:new THREE.Color(.2,.28,.12)},uWind:{value:0},uGust:{value:.5},uWet:{value:0},uRain:{value:0},uAO:{value:null},uSunV:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color()},uLQ:{value:0},uMelt:{value:0},uCapH:{value:0},uCS:{value:0},uDr:{value:new THREE.Vector2()}};
 // 直射光：雲影掃過、背光面不漏光、積雪的冰晶閃光
 const LB=THREE.ShaderChunk.lights_fragment_begin,LI=LB.indexOf('#if ( NUM_DIR_LIGHTS > 0 )');
-const lights=o=>LB.slice(0,LI)+LB.slice(LI).replace('RE_Direct( directLight,',`{directLight.color*=${o.leaf||o.far?'1.':'smoothstep(-.02,.13,dot(nonPerturbedNormal,directLight.direction))'}*cloudSh(vWP);
+// 陰影：四次取樣加權，邊緣平順又省
+THREE.ShaderChunk.shadowmap_pars_fragment=THREE.ShaderChunk.shadowmap_pars_fragment.replace('shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );','{vec2 q=shadowCoord.xy*shadowMapSize-.5,f=fract(q),b=(floor(q)+.5)/shadowMapSize,e=1./shadowMapSize;shadow=mix(mix(texture2DCompare(shadowMap,b,shadowCoord.z),texture2DCompare(shadowMap,b+vec2(e.x,0.),shadowCoord.z),f.x),mix(texture2DCompare(shadowMap,b+vec2(0.,e.y),shadowCoord.z),texture2DCompare(shadowMap,b+e,shadowCoord.z),f.x),f.y);}');
+const LM=THREE.ShaderChunk.lights_fragment_maps.replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );','');
+// 沒亮的燈、背光面都不計算
+const LP=LB.slice(0,LI).replace('RE_Direct( directLight,','directLight.color*=smoothstep(-.02,.13,dot(nonPerturbedNormal,directLight.direction));if(directLight.color.r+directLight.color.b>1e-4)RE_Direct( directLight,');
+const lights=o=>LP+LB.slice(LI).replace('( directLight.visible && receiveShadow )',o.leaf||o.far?'( directLight.visible && receiveShadow )':'( directLight.visible && receiveShadow && dot(nonPerturbedNormal,directLight.direction)>-.02 && directLight.color.g>.002 )').replace('RE_Direct( directLight,',`{directLight.color*=${o.leaf||o.far?'1.':'smoothstep(-.02,.13,dot(nonPerturbedNormal,directLight.direction))'}*cloudSh(vWP);
   ${o.snow===0||o.far?'':`if(sn>.25&&uLQ<.5){float gd=length(vWP-cameraPosition);if(gd<70.){float gs=exp2(floor(log2(260./max(gd,1.5))));vec3 gi=floor(vWP*gs);vec3 gr=fract(sin(vec3(dot(gi,vec3(127.1,311.7,74.7)),dot(gi,vec3(269.5,183.3,246.1)),dot(gi,vec3(113.5,271.9,124.6))))*43758.5453)-.5;
     vec3 gh=normalize(directLight.direction+geometryViewDir);float gl=pow(max(dot(normalize(nonPerturbedNormal+gr*1.5),gh),0.),260.);reflectedLight.directSpecular+=directLight.color*gl*sn*2.6*smoothstep(70.,25.,gd);}}`}}
 		RE_Direct( directLight,`);
@@ -82,6 +87,7 @@ export function patch(m,o={}){
       ${o.flood?`if(uFlood>.001){float hh=clamp((vWP.y+2.)/31.,0.,1.);float f=max(dot(wn2,normalize(vec3(-.8,-.38,.42))),0.)*1.1+max(dot(wn2,normalize(vec3(.12,-.38,.9))),0.)+max(dot(wn2,normalize(vec3(.92,-.36,-.1))),0.)*.9+max(dot(wn2,normalize(vec3(-.3,-.36,-.9))),0.)*.6+.035;totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.80,.56)*f*mix(1.35,.75,hh)*uFlood;}`:''}
       ${sho?`if(uShow>.001){vec3 L=lightShow(vWP,normalize(mix(vWN,wn2,.6)));float al=dot(diffuseColor.rgb,vec3(.33));totalEmissiveRadiance+=L*uShow*(.16+1.05*pow(al,.55)*mix(vec3(1.),diffuseColor.rgb/max(al,.02),.25));}`:''}`)
     .replace('#include <lights_fragment_begin>',lights(o))
+    .replace('#include <lights_fragment_maps>',o.leaf||o.far||o.ls?LM:'#include <lights_fragment_maps>')
     .replace('#include <aomap_fragment>',`#include <aomap_fragment>
       ${o.far?'':o.inn?`{float k=.30+.70*sqrt(clamp(ao3*1.6,0.,1.));reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=k*k;}`:`{float k=mix(ao3*ao3,ao3,.45);reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=smoothstep(.12,.85,ao3);}`}`)
     .replace('#include <opaque_fragment>',`#include <opaque_fragment>\ngl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,60.);\n${o.cut?`if(uCut>.5&&!gl_FrontFacing)gl_FragColor=vec4(.085,.026,.017,1.);`:''}`)};

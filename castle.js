@@ -1,5 +1,5 @@
 // 松本城天守群：依照片比例與公開尺寸重建（單位：公尺；x 東、z 南、y 上；石垣頂為 0）
-import {Bag,add,nor,cross,sub,rnd} from './geo.js?v=6';
+import {Bag,add,nor,cross,sub,rnd} from './geo.js?v=7';
 export const YB=4.6,YW=-1.9;                       // 石垣頂、水面（相對本丸地面）
 const prof=q=>.62*q+.38*q*q;
 const SIDE={S:{u:[1,0,0],o:[0,0,1]},N:{u:[-1,0,0],o:[0,0,-1]},E:{u:[0,0,-1],o:[1,0,0]},W:{u:[0,0,1],o:[-1,0,0]}};
@@ -66,7 +66,7 @@ export function buildCastle(){
       const W=A-dh+.12;gableFace(F,m+g,W,e=>yf(A-Math.abs(e)),{yb:yf(dh)-.05,dep:.6,gs:o.gs||.9});
       for(const t of[-1,1])ridge([...Array(6)].map((_,i)=>{const k=dh*.92+(A-dh*.92)*i/5;return F.P(t*(A-k),m+g-.32,yf(k)+.15)}),.2,.22);
       const yr=yf(A);ridge([F.P(0,m+g+.06,yr+.3),F.P(0,0,yr+.24)],.34,.62);if(o.shachi)shachi(F,m+g-.25,yr+.6)}
-    for(const sx of[-1,1])for(const sz of[-1,1])ridge(hipPts(cx,cz,ax,az,sx,sz,yf,dh));return yf}
+    for(const sx of[-1,1])if(sx!=o.noSide)for(const sz of[-1,1])ridge(hipPts(cx,cz,ax,az,sx,sz,yf,dh));return yf}
   // 千鳥破風
   function chidori(F,e0,m,W,yb,H,back){const Y=e=>yb+H*prof(Math.max(0,1-Math.abs(e)/W)),G={...F,c:add(F.c,F.u,e0)},D=m-back;
     for(const s of[-1,1]){ext.grid('tile',10,3,(u,v)=>{const e=s*W*u;return G.P(e,m-D*v,Y(e))},[F.u[0]*s*.5,1,F.u[2]*s*.5],(u,v)=>[v*D,u*W*1.3],()=>.85);ext.grid('cap',12,4,(u,v)=>{const e=s*W*u;return G.P(e,m-D*v,Y(e))},[F.u[0]*s*.5,1,F.u[2]*s*.5],()=>[0,0],()=>1);
@@ -155,7 +155,7 @@ export function buildCastle(){
   // ===== 辰巳附櫓 =====
   const box4=(cx,cz,a,b,y0,yb,y1,sp,o={})=>{for(const s of o.s||'SNEW'){const F=fr(s,cx,cz),ns=s=='S'||s=='N',L=ns?a:b,m=ns?b:a,w=(sp&&sp[s])||[];wall(F,L,m,y0,yb,y1,[...w,...(o.lp?loops(L,o.lp,w):[])],{solid:1})}};
   box4(11.6,5.7,3.7,3.2,0,2.2,4.1,{S:[win(-1.4,.95,2.6,3.35),win(1.6,.95,2.6,3.35)]},{lp:1.35,s:'SNE'});box4(11.6,5.7,3.2,2.75,4.4,6.4,7.4,{S:[win(.2,.9,5.4,6.2)]},{lp:5.6,s:'SNE'});
-  skirt(11.6,5.7,3.7+1.4,3.2+1.33,1.8,3.85,1.05,{sides:'SNE',ov:1.4,skip:['SW','NW']});irimoya(11.6,5.7,3.2+1.4,2.75+1.4,7.05,2.7,1.5,'x',{ov:1.4,gs:.6});ishi(fr('S',11.6,5.7),3.2,2.6,1.9);
+  skirt(11.6,5.7,3.7+1.4,3.2+1.33,1.8,3.85,1.05,{sides:'SNE',ov:1.4,skip:['SW','NW']});irimoya(11.6,5.7,3.2+1.4,2.75+1.4,7.05,2.7,1.5,'x',{ov:1.4,gs:.6,noSide:-1});ishi(fr('S',11.6,5.7),3.2,2.6,1.9);
   // ===== 月見櫓：三面開敞、朱漆迴廊 =====
   {const cx=18.7,cz=5.9,a=3.35,b=2.7,y=-.05;for(const s of'SNE'){const F=fr(s,cx,cz),ns=s!='E',L=ns?a:b,m=ns?b:a;wall(F,L,m-.02,-2,-2,y-.15,s=='S'?[win(.3,.9,-1.2,-.55)]:[],{solid:1});
       ext.beam('timber',F.P(-L-.9,m+.45,y-.1),F.P(L+.9,m+.45,y-.1),.95,.12,{col:.9});
