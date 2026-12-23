@@ -1,5 +1,5 @@
 // 松本城天守群：依照片比例與公開尺寸重建（單位：公尺；x 東、z 南、y 上；石垣頂為 0）
-import {Bag,add,nor,cross,sub,rnd} from './geo.js';
+import {Bag,add,nor,cross,sub,rnd} from './geo.js?v=3';
 export const YB=4.6,YW=-1.9;                       // 石垣頂、水面（相對本丸地面）
 const prof=q=>.62*q+.38*q*q;
 const SIDE={S:{u:[1,0,0],o:[0,0,1]},N:{u:[-1,0,0],o:[0,0,-1]},E:{u:[0,0,-1],o:[1,0,0]},W:{u:[0,0,1],o:[-1,0,0]}};
