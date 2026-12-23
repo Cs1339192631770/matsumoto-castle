@@ -34,7 +34,9 @@ dialog{background:#191b1e;color:var(--ink);border:0;border-radius:8px;padding:22
 #rt .t{display:flex;align-items:center;flex:1;gap:6px}
 #rw .seg{flex:none}#rw>.sc{flex:1}
 @media(max-width:560px){#rw>.sc{justify-content:space-between}#dock #rw button{padding:0 min(2vw,9px);min-width:27px;font-size:15px}#rw .seg .seg{gap:0}#rw .bar{margin:8px 1px}#tools{max-width:210px}#top p{font-size:14px;line-height:1.5;white-space:pre}}
-@media(min-width:1000px){#dock{width:min(1240px,calc(100% - 40px));display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);column-gap:18px}#dock .row{margin:0;border:0;padding:0}#rw,#rt{margin-top:6px!important}}
+@media(min-width:1280px){#dock{width:min(1280px,calc(100% - 40px));display:grid;grid-template-columns:minmax(0,45%) minmax(0,1fr);column-gap:18px}#dock .row{margin:0;border:0;padding:0}#dock #rw,#dock #rt,#dock #rs{margin-top:6px}#dock #rs{grid-column:1/-1;border-top:1px solid var(--line);padding-top:6px}[data-show="1"] #dock .row:first-child{grid-column:1/-1}}
+@media(hover:hover) and (pointer:fine){.sc{overflow:visible}.sc,#rw .sc>.seg{flex-wrap:wrap}#dock button:hover:not([aria-pressed=true]){background:rgba(244,241,234,.13)}#showb:hover{filter:brightness(1.12)}}
+.sc.ml{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px);mask-image:linear-gradient(90deg,transparent,#000 34px)}.sc.mr{-webkit-mask-image:linear-gradient(270deg,transparent,#000 34px);mask-image:linear-gradient(270deg,transparent,#000 34px)}.sc.ml.mr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)}
 @media(max-width:640px){#top{padding:12px}#top h1{font-size:26px}#top p{font-size:14px;max-width:15em}#tools{max-width:196px}#tools button{font-size:14px;padding:0 10px}#dock{bottom:10px;padding:6px}#dock button{padding:0 11px;font-size:15px}#times button{padding:0 8px}#info{left:12px;top:122px;width:calc(100% - 24px)}#rt .t #times button{padding:0 10px}}
 @media(max-height:520px){#info{top:70px}#joy{bottom:150px}#rv{display:none}}
 </style></head><body>
@@ -63,5 +65,5 @@ dialog{background:#191b1e;color:var(--ink);border:0;border-radius:8px;padding:22
 <p>「日本名城與歷史」期末報告附屬作品。</p><form method="dialog"><button>回到松本城</button></form></dialog>
 <div id="load"><h2>松本城</h2><p id="ltxt">準備中</p><div><i id="bar"></i></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="./main.js?v=8"></script>
+<script type="module" src="./main.js?v=9"></script>
 </body></html>

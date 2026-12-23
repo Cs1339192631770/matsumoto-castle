@@ -5,12 +5,12 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
-import {sky as astro,riseSet,scatter,sunTrans,phR,phM,makeLUT,fillLUT} from './env.js?v=8';
-import * as WE from './weather.js?v=8';
-import {U,SH,patch} from './shaders.js?v=8';
-import {buildCastle,YB,FL,ST} from './castle.js?v=8';
-import * as W from './world.js?v=8';
-import {Sound} from './audio.js?v=8';
+import {sky as astro,riseSet,scatter,sunTrans,phR,phM,makeLUT,fillLUT} from './env.js?v=9';
+import * as WE from './weather.js?v=9';
+import {U,SH,patch} from './shaders.js?v=9';
+import {buildCastle,YB,FL,ST} from './castle.js?v=9';
+import * as W from './world.js?v=9';
+import {Sound} from './audio.js?v=9';
 const $=i=>document.getElementById(i),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const touch=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,Q=new URLSearchParams(self.__q||'');
 const say=t=>{$('ltxt').textContent=t},pause=()=>new Promise(r=>setTimeout(r,20));
@@ -35,7 +35,7 @@ const plane=new THREE.Plane(new THREE.Vector3(0,0,-1),99);
 
 // ---------- 載入 ----------
 const TL=new THREE.TextureLoader(),names=['stone','stone_n','board','board_n','plaster','plaster_n','tile','tile_n','floor','floor_n','floor_r','timber','timber_n','grass','gravel','gravel_n','water_n','noise','bark'],tx={};let got=0;const all=names.length+4;
-const load=f=>new Promise((r,j)=>TL.load('tex/'+f+'?v=8',t=>{got++;$('bar').style.width=got/all*60+'%';r(t)},0,()=>j(new Error(f))));
+const load=f=>new Promise((r,j)=>TL.load('tex/'+f+'?v=9',t=>{got++;$('bar').style.width=got/all*60+'%';r(t)},0,()=>j(new Error(f))));
 async function boot(){
   say('載入石垣、黑漆板與屋瓦材質');
   await Promise.all([...names.map(async n=>{const t=await load(n+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=touch?4:8;if(!/_n$|_r$|noise/.test(n))t.colorSpace=THREE.SRGBColorSpace;tx[n]=t}),...['blossom','leaf','pine'].map(async n=>{const t=await load(n+'.webp');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;tx[n]=t})]);
@@ -128,6 +128,8 @@ async function boot(){
   let lt=0;const off=()=>{if(st.live){st.live=false;season()}};$('hour').oninput=e=>{const v=+e.target.value;off();st.hour=v;e.target.value=v;$('clock').textContent=String(Math.floor(v)).padStart(2,'0')+':'+String(Math.floor(v%1*60)).padStart(2,'0');if(performance.now()-lt>140){lt=performance.now();light()}};$('hour').onchange=()=>{if(st.show&&elev>-6)show(false);else light()};document.querySelectorAll('#times button').forEach(b=>b.onclick=()=>{off();const [sr,se]=riseSet(Date.UTC(...st.date)-324e5);st.hour={dawn:sr+.35,day:Math.min(14.2,se-2.4),dusk:se-.22,night:20.5}[b.dataset.t];$('hour').value=st.hour;if(b.dataset.t!='night'&&st.show)show(false);else light()});
   const slice=()=>{const z=plane.constant=10.5-$('cut').value/100*17;earth.position.z=z-3.5;const c=st.mode=='cut';earth.visible=c&&z<9.2;b2.visible=!c||z>3.4;renderer.shadowMap.needsUpdate=true};$('cut').oninput=slice;plane.constant=0;
   $('showb').onclick=()=>show(!st.show);$('autob').onclick=()=>{st.auto=!st.auto;$('autob').setAttribute('aria-pressed',st.auto)};$('lab').onclick=()=>{st.labels=!st.labels;$('lab').setAttribute('aria-pressed',st.labels);lb.hidden=!st.labels};$('sndb').onclick=()=>{if(snd.on)snd.stop();else snd.start();$('sndb').setAttribute('aria-pressed',snd.on)};$('hide').onclick=()=>{const c=document.body.classList.toggle('clean');$('hide').textContent=c?'顯示':'隱藏';resize()};$('about').onclick=()=>$('dlg').showModal();
+  // 可橫向捲動的選單：邊緣淡出提示還有更多；滾輪、觸控板也能捲
+  const scs=[...document.querySelectorAll('.sc')],edge=()=>{for(const s of scs){const r=s.scrollWidth-s.clientWidth;s.classList.toggle('ml',r>4&&s.scrollLeft>4);s.classList.toggle('mr',r>4&&s.scrollLeft<r-4)}};for(const s of scs){s.addEventListener('scroll',edge,{passive:true});s.addEventListener('wheel',e=>{if(s.scrollWidth>s.clientWidth+4){s.scrollLeft+=e.deltaX||e.deltaY;e.preventDefault()}},{passive:false})}new ResizeObserver(edge).observe($('dock'));new MutationObserver(()=>{edge();requestAnimationFrame(resize)}).observe(document.body,{attributes:true,attributeFilter:['data-show','data-mode']});
   // 走動
   addEventListener('keydown',e=>{key[e.code]=1;if(st.mode=='in'&&/Arrow|Space/.test(e.code))e.preventDefault()});addEventListener('keyup',e=>key[e.code]=0);addEventListener('blur',()=>{for(const k in key)key[k]=0});
   let dr=null;const cv=renderer.domElement;cv.addEventListener('pointerdown',e=>{if(st.mode=='in'&&!dr){dr={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)}});cv.addEventListener('pointermove',e=>{if(dr&&e.pointerId==dr.id){look.y+=(e.clientX-dr.x)*.0042;look.x=clamp(look.x+(e.clientY-dr.y)*.0036,-1.35,1.45);dr.x=e.clientX;dr.y=e.clientY}});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(dr&&e.pointerId==dr.id)dr=null});
