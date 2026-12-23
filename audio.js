@@ -1,0 +1,15 @@
+// 光雕配樂與環境音：全部即時合成，沒有使用任何錄音
+export class Sound{
+  constructor(){this.on=false}
+  start(){if(!this.c){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=this.c=new C();this.out=c.createGain();this.out.gain.value=.0;this.out.connect(c.destination);
+      const n=c.sampleRate*2.6,b=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}this.rv=c.createConvolver();this.rv.buffer=b;const w=c.createGain();w.gain.value=.32;this.rv.connect(w).connect(this.out);
+      const m=c.createBuffer(1,c.sampleRate*4,c.sampleRate),d=m.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.985+(Math.random()*2-1)*.015;d[i]=l*6}const s=c.createBufferSource();s.buffer=m;s.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=.4;this.wind=c.createGain();this.wind.gain.value=.10;s.connect(f).connect(this.wind).connect(this.out);s.start();this.next=c.currentTime+.1;this.step=0;setInterval(()=>this.tick(),60)}
+    this.c.resume();this.on=true;this.out.gain.linearRampToValueAtTime(.8,this.c.currentTime+.6)}
+  stop(){if(this.c){this.on=false;this.out.gain.cancelScheduledValues(this.c.currentTime);this.out.gain.linearRampToValueAtTime(0,this.c.currentTime+.4)}}
+  koto(t,f,v){const c=this.c,N=Math.round(c.sampleRate/f),L=Math.round(c.sampleRate*1.9),b=c.createBuffer(1,L,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<N;i++)d[i]=Math.random()*2-1;for(let i=N;i<L;i++)d[i]=(d[i-N]+d[Math.max(0,i-N-1)])*.4985;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=v;s.connect(g);g.connect(this.out);g.connect(this.rv);s.start(t)}
+  drum(t,v,lo=62){const c=this.c,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(lo*2.4,t);o.frequency.exponentialRampToValueAtTime(lo,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.85);o.connect(g);g.connect(this.out);g.connect(this.rv);o.start(t);o.stop(t+.9)}
+  pad(t,f,dur,v){const c=this.c,g=c.createGain(),l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=900;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.4);g.gain.linearRampToValueAtTime(0,t+dur);for(const q of[.997,1.003,2]){const o=c.createOscillator();o.type=q==2?'sine':'triangle';o.frequency.value=f*q;o.connect(l);o.start(t);o.stop(t+dur)}l.connect(g);g.connect(this.out);g.connect(this.rv)}
+  tick(){if(!this.on)return;const c=this.c,S=[146.8,155.6,196,220,233.1,293.7,311.1,392,440,466.2,587.3],dt=this.show?.25:.5;while(this.next<c.currentTime+.25){const t=this.next,s=this.step++,sc=this.scene||0;
+      if(this.show){const bar=s%16;if([0,6,10].includes(bar)||(sc>=4&&bar%4==2))this.drum(t,bar==0?.95:.5,sc==4?48:60);if(sc==6&&bar>11)this.drum(t,.35,90);if(bar%2==0&&Math.random()<(sc==0?.4:.78))this.koto(t,S[(Math.floor(Math.abs(Math.sin(s*.37+sc))*7)+(bar%8==0?0:3))%S.length]*(sc==5?2:1),.30);if(bar==0)this.pad(t,S[[0,2,0,3,0,2,5][sc]]/2*[1,1,1.5,1][Math.floor(s/16)%4],4.4,.07)}
+      else if(Math.random()<.16)this.koto(t,S[Math.floor(Math.random()*S.length)],.13);this.next+=dt}}
+}
