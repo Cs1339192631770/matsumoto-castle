@@ -1,5 +1,5 @@
 // 松本城天守群：依照片比例與公開尺寸重建（單位：公尺；x 東、z 南、y 上；石垣頂為 0）
-import {Bag,add,nor,cross,sub,rnd} from './geo.js?v=9';
+import {Bag,add,nor,cross,sub,rnd} from './geo.js?v=10';
 export const YB=4.6,YW=-1.9;                       // 石垣頂、水面（相對本丸地面）
 const prof=q=>.62*q+.38*q*q;
 const SIDE={S:{u:[1,0,0],o:[0,0,1]},N:{u:[-1,0,0],o:[0,0,-1]},E:{u:[0,0,-1],o:[1,0,0]},W:{u:[0,0,1],o:[-1,0,0]}};
@@ -156,6 +156,7 @@ export function buildCastle(){
   const box4=(cx,cz,a,b,y0,yb,y1,sp,o={})=>{for(const s of o.s||'SNEW'){const F=fr(s,cx,cz),ns=s=='S'||s=='N',L=ns?a:b,m=ns?b:a,w=(sp&&sp[s])||[];wall(F,L,m,y0,yb,y1,[...w,...(o.lp?loops(L,o.lp,w):[])],{solid:1,top:o.top})}};
   box4(11.6,5.7,3.7,3.2,0,2.2,4.1,{S:[win(-1.4,.95,2.6,3.35),win(1.6,.95,2.6,3.35)]},{lp:1.35,s:'SNE',top:4.46});box4(11.6,5.7,3.2,2.75,4.4,6.4,7.4,{S:[win(.2,.9,5.4,6.2)]},{lp:5.6,s:'SNE',top:7.64});
   skirt(11.6,5.7,3.7+1.4,3.2+1.33,1.8,3.85,1.05,{sides:'SNE',ov:1.4,skip:['SW','NW'],flatW:1});irimoya(11.6,5.7,3.2+1.4,2.75+1.4,7.05,2.7,1.5,'x',{ov:1.4,gs:.6,noSide:-1});ishi(fr('S',11.6,5.7),3.2,2.6,1.9);
+  for(const [z,o] of[[8.2,1],[3.2,-1]])for(const [k,y0,y1] of[['board',4.3,6.4],['plaster',6.4,7.7]])ext.quad(k,[7.45,y0,z],[8.5,y0,z],[8.5,y1,z],[7.45,y1,z],[0,0,o],.8); // 與大天守相接處
   // ===== 月見櫓：三面開敞、朱漆迴廊 =====
   {const cx=18.7,cz=5.9,a=3.35,b=2.7,y=-.05;for(const s of'SNE'){const F=fr(s,cx,cz),ns=s!='E',L=ns?a:b,m=ns?b:a;wall(F,L,m-.02,-2,-2,y-.15,s=='S'?[win(.3,.9,-1.2,-.55)]:[],{solid:1});
       ext.beam('timber',F.P(-L-.9,m+.45,y-.1),F.P(L+.9,m+.45,y-.1),.95,.12,{col:.9});

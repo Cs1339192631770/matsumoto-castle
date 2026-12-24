@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>松本城四季光影</title>
 <meta name="claude:search" content="松本城（Matsumoto Castle）的互動 3D 模型。開啟時會依松本當地此刻的天氣、太陽與月亮位置呈現，也可以環繞黑色天守、切開剖面、走進一到六樓與月見櫓，切換四季、晴雨雪霧、任意時刻與七段原創光雕投影。畫面是護城河、朱紅木橋與北阿爾卑斯群山，屬於歷史建築導覽與課堂報告的互動展示。">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101113"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="松本城">
+<link rel="apple-touch-icon" href="./icon/180.png"><link rel="icon" href="./icon/192.png"><link rel="manifest" href="./app.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#f4f1ea;--dim:#c3c0b8;--pan:rgba(16,17,19,.86);--line:rgba(244,241,234,.17);--red:#c7381f}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;background:#101113;color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+body{margin:0;background:#101113;color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0 14px;min-height:44px;cursor:pointer;border-radius:4px;white-space:nowrap}
 button[aria-pressed=true]{background:var(--ink);color:#141518}button:focus-visible,input:focus-visible{outline:3px solid #ff8a6b;outline-offset:2px}
 h1,h2{font-family:"Noto Serif TC",serif;margin:0;line-height:1.15}
@@ -39,11 +41,15 @@ dialog{background:#191b1e;color:var(--ink);border:0;border-radius:8px;padding:22
 .sc.ml{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px);mask-image:linear-gradient(90deg,transparent,#000 34px)}.sc.mr{-webkit-mask-image:linear-gradient(270deg,transparent,#000 34px);mask-image:linear-gradient(270deg,transparent,#000 34px)}.sc.ml.mr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)}
 @media(max-width:640px){#top{padding:12px}#top h1{font-size:26px}#top p{font-size:14px;max-width:15em}#tools{max-width:196px}#tools button{font-size:14px;padding:0 10px}#dock{bottom:10px;padding:6px}#dock button{padding:0 11px;font-size:15px}#times button{padding:0 8px}#info{left:12px;top:122px;width:calc(100% - 24px)}#rt .t #times button{padding:0 10px}}
 @media(max-height:520px){#info{top:70px}#joy{bottom:150px}#rv{display:none}}
+/* 避開瀏海、動態島與底部橫條 */
+#top{padding-top:calc(16px + var(--st));padding-left:calc(18px + var(--sl));padding-right:calc(18px + var(--sr))}#dock{bottom:calc(14px + var(--sb)*.7);max-width:calc(100% - 20px - var(--sl) - var(--sr))}
+@media(max-width:640px){#top{padding:calc(12px + var(--st)) 12px 12px}#dock{bottom:calc(10px + var(--sb)*.7)}#info{margin-top:var(--st)}}
+.app #fsb{display:none}#fsd ol{margin:12px 0 0;padding-left:1.4em}#fsd li{margin:6px 0}#fsd .two{display:flex;flex-wrap:wrap;gap:8px}#fsd #fsc{background:none;border:1px solid var(--line);color:var(--ink)}
 </style></head><body>
 <canvas id="c" aria-label="松本城 3D 模型，拖曳旋轉、滾輪或雙指縮放"></canvas>
 <div id="labels" hidden></div>
 <header id="top"><div><h1>松本城</h1><p id="tip">護城河畔的櫻花盛開</p></div>
-<nav id="tools"><button id="lab" aria-pressed="false">建築名稱</button><button id="sndb" aria-pressed="false">聲音</button><button id="about">說明</button><button id="hide">隱藏</button></nav></header>
+<nav id="tools"><button id="lab" aria-pressed="false">建築名稱</button><button id="sndb" aria-pressed="false">聲音</button><button id="about">說明</button><button id="fsb">全螢幕</button><button id="hide">隱藏</button></nav></header>
 <aside id="info" hidden><h2 id="it"></h2><p id="id"></p><button id="ix" aria-label="關閉說明">✕</button></aside>
 <div id="joy" aria-label="移動搖桿"><i id="knob"></i></div>
 <section id="dock">
@@ -56,14 +62,16 @@ dialog{background:#191b1e;color:var(--ink);border:0;border-radius:8px;padding:22
 <div class="row" id="rt"><div class="t"><span id="clock">15:36</span><input type="range" id="hour" min="0" max="23.9" step="0.05" value="15.6" aria-label="時刻"><div class="seg" id="times"><button data-t="dawn">晨</button><button data-t="day">晝</button><button data-t="dusk">夕</button><button data-t="night">夜</button></div></div></div>
 </section>
 <dialog id="dlg"><h2>關於這個模型</h2>
-<p><b>操作：</b>拖曳旋轉，滾輪或雙指縮放；滑鼠指到（或雙指放在）想看的地方再放大，可以貼近到牆面和屋瓦前。「入城」後拖曳轉頭，用左下搖桿或鍵盤 W A S D 走動，下方按鈕換樓層。</p>
+<p><b>操作：</b>拖曳旋轉，滾輪或雙指縮放；滑鼠指到（或雙指放在）想看的地方再放大，可以貼近到牆面和屋瓦前。「入城」後拖曳轉頭，用左下搖桿或鍵盤 W A S D 走動，下方按鈕換樓層。「全螢幕」可以把畫面放到最大，再按一次或按 Esc 離開。</p>
 <p><b>即時天氣：</b>按「現在」會依松本此刻的實況呈現：氣溫、風、能見度、積雪與天氣取自<a href="https://www.jma.go.jp/bosai/amedas/">日本氣象廳松本觀測站</a>（約 10 分鐘更新，畫面為加工後的表現），雲量取自 <a href="https://api.met.no/">MET Norway</a>（CC BY 4.0），備援為 <a href="https://open-meteo.com/">Open-Meteo</a>。連不上時會以晴天顯示。</p>
 <p><b>光線：</b>太陽、月亮的位置與月相依松本的經緯度與時間計算，天空顏色由大氣散射模型算出。深夜的投光比實際亮一些，方便看清楚。</p>
 <p><b>做法：</b>天守群依公開照片的比例與已知尺寸（大天守高 29.4 公尺、乾小天守約 13.9 公尺、石垣坡度約 57 度、地基 16 根木柱）用程式逐瓦建模，不是實測掃描，細部尺寸與室內陳設為推估與示意。</p>
 <p><b>光雕秀：</b>七段都是為這個模型原創的演出，靈感取自當地的手毬、群山與歷史，不是官方節目。實際的「松本城プロジェクションマッピング 2026–2027」在 2026 年 12 月 12 日到 2027 年 2 月 14 日，每晚 18:00–21:30 免費觀賞。</p>
 <p><b>資料來源：</b><a href="https://www.mlit.go.jp/tagengo-db/en/R4-00203.html">日本觀光廳多語解說資料庫（大天守各層）</a>、<a href="https://www.mlit.go.jp/tagengo-db/en/R4-00121.html">地基支柱</a>、<a href="https://visitmatsumoto.com/event/detail_3003.html">松本市官方觀光網站（光雕活動）</a>。</p>
 <p>「日本名城與歷史」期末報告附屬作品。</p><form method="dialog"><button>回到松本城</button></form></dialog>
+<dialog id="fsd"><h2>全螢幕觀看</h2><div id="fst"></div><div class="two"><button id="fsc">先隱藏按鈕看</button><button id="fsx">關閉</button></div></dialog>
 <div id="load"><h2>松本城</h2><p id="ltxt">準備中</p><div><i id="bar"></i></div></div>
+<script>/* iOS 16.3 以前的 Safari 不認得 importmap，補上 */if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap'))){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/es-module-shims@1.10.1/dist/es-module-shims.js';s.async=true;document.head.appendChild(s)}</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="./main.js?v=9"></script>
+<script type="module" src="./main.js?v=10"></script>
 </body></html>

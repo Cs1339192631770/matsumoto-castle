@@ -5,12 +5,12 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
-import {sky as astro,riseSet,scatter,sunTrans,phR,phM,makeLUT,fillLUT} from './env.js?v=9';
-import * as WE from './weather.js?v=9';
-import {U,SH,patch} from './shaders.js?v=9';
-import {buildCastle,YB,FL,ST} from './castle.js?v=9';
-import * as W from './world.js?v=9';
-import {Sound} from './audio.js?v=9';
+import {sky as astro,riseSet,scatter,sunTrans,phR,phM,makeLUT,fillLUT} from './env.js?v=10';
+import * as WE from './weather.js?v=10';
+import {U,SH,patch} from './shaders.js?v=10';
+import {buildCastle,YB,FL,ST} from './castle.js?v=10';
+import * as W from './world.js?v=10';
+import {Sound} from './audio.js?v=10';
 const $=i=>document.getElementById(i),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const touch=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,Q=new URLSearchParams(self.__q||'');
 const say=t=>{$('ltxt').textContent=t},pause=()=>new Promise(r=>setTimeout(r,20));
@@ -35,7 +35,7 @@ const plane=new THREE.Plane(new THREE.Vector3(0,0,-1),99);
 
 // ---------- 載入 ----------
 const TL=new THREE.TextureLoader(),names=['stone','stone_n','board','board_n','plaster','plaster_n','tile','tile_n','floor','floor_n','floor_r','timber','timber_n','grass','gravel','gravel_n','water_n','noise','bark'],tx={};let got=0;const all=names.length+4;
-const load=f=>new Promise((r,j)=>TL.load('tex/'+f+'?v=9',t=>{got++;$('bar').style.width=got/all*60+'%';r(t)},0,()=>j(new Error(f))));
+const load=f=>new Promise((r,j)=>TL.load('tex/'+f+'?v=10',t=>{got++;$('bar').style.width=got/all*60+'%';r(t)},0,()=>j(new Error(f))));
 async function boot(){
   say('載入石垣、黑漆板與屋瓦材質');
   await Promise.all([...names.map(async n=>{const t=await load(n+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=touch?4:8;if(!/_n$|_r$|noise/.test(n))t.colorSpace=THREE.SRGBColorSpace;tx[n]=t}),...['blossom','leaf','pine'].map(async n=>{const t=await load(n+'.webp');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;tx[n]=t})]);
@@ -128,6 +128,16 @@ async function boot(){
   let lt=0;const off=()=>{if(st.live){st.live=false;season()}};$('hour').oninput=e=>{const v=+e.target.value;off();st.hour=v;e.target.value=v;$('clock').textContent=String(Math.floor(v)).padStart(2,'0')+':'+String(Math.floor(v%1*60)).padStart(2,'0');if(performance.now()-lt>140){lt=performance.now();light()}};$('hour').onchange=()=>{if(st.show&&elev>-6)show(false);else light()};document.querySelectorAll('#times button').forEach(b=>b.onclick=()=>{off();const [sr,se]=riseSet(Date.UTC(...st.date)-324e5);st.hour={dawn:sr+.35,day:Math.min(14.2,se-2.4),dusk:se-.22,night:20.5}[b.dataset.t];$('hour').value=st.hour;if(b.dataset.t!='night'&&st.show)show(false);else light()});
   const slice=()=>{const z=plane.constant=10.5-$('cut').value/100*17;earth.position.z=z-3.5;const c=st.mode=='cut';earth.visible=c&&z<9.2;b2.visible=!c||z>3.4;renderer.shadowMap.needsUpdate=true};$('cut').oninput=slice;plane.constant=0;
   $('showb').onclick=()=>show(!st.show);$('autob').onclick=()=>{st.auto=!st.auto;$('autob').setAttribute('aria-pressed',st.auto)};$('lab').onclick=()=>{st.labels=!st.labels;$('lab').setAttribute('aria-pressed',st.labels);lb.hidden=!st.labels};$('sndb').onclick=()=>{if(snd.on)snd.stop();else snd.start();$('sndb').setAttribute('aria-pressed',snd.on)};$('hide').onclick=()=>{const c=document.body.classList.toggle('clean');$('hide').textContent=c?'顯示':'隱藏';resize()};$('about').onclick=()=>$('dlg').showModal();
+  // 全螢幕：電腦、Android、iPad 用瀏覽器功能；iPhone 的 Safari 不開放，改教加入主畫面（開啟後就是滿版）
+  {const D=document,E=D.documentElement,rq=E.requestFullscreen||E.webkitRequestFullscreen,ex=D.exitFullscreen||D.webkitExitFullscreen,now=()=>D.fullscreenElement||D.webkitFullscreenElement,ua=navigator.userAgent,ip=/iPhone|iPod/.test(ua),inapp=/Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
+    if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)D.body.classList.add('app');
+    const help=()=>{$('fst').innerHTML=(inapp?'<p>你現在是在其他 App 裡開啟網頁，這裡不能全螢幕。請先從選單選「用'+(ip?' Safari':'瀏覽器')+'開啟」。</p>':'')+(ip?'<p>iPhone 的瀏覽器不開放網頁直接全螢幕，加到主畫面後就能滿版觀看：</p><ol><li>用 Safari 開啟這一頁，按「分享」（方框加向上箭頭；找不到就先按「⋯」）</li><li>往下找到「加入主畫面」，按「加入」</li><li>從主畫面點「松本城」開啟</li></ol>':inapp?'':'<p>這個瀏覽器或視窗不允許網頁全螢幕。電腦可以按 F11（Mac 按 Control + Command + F），手機請改用 Chrome 或 Safari 開啟。</p>');$('fsd').showModal()};
+    const fs=async()=>{if(now()){ex.call(D);return}if(!rq||D.fullscreenEnabled===false&&!D.webkitFullscreenEnabled){help();return}try{await rq.call(E,{navigationUI:'hide'})}catch(e){help()}};
+    $('fsb').onclick=fs;$('fsx').onclick=()=>$('fsd').close();$('fsc').onclick=()=>{$('fsd').close();if(!D.body.classList.contains('clean'))$('hide').click()};
+    const ch=()=>{$('fsb').textContent=now()?'離開全螢幕':'全螢幕';resize();setTimeout(resize,350)};D.addEventListener('fullscreenchange',ch);D.addEventListener('webkitfullscreenchange',ch);
+    addEventListener('keydown',e=>{if(e.key.toLowerCase()=='f'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!D.querySelector('dialog[open]'))fs()})}
+  // iOS：擋掉整頁縮放；轉向後尺寸會晚一點才更新；切回分頁時恢復聲音
+  for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});addEventListener('orientationchange',()=>{for(const t of[120,400,900])setTimeout(resize,t)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(snd.on&&snd.c&&snd.c.state!='running')snd.c.resume();resize()}});
   // 可橫向捲動的選單：邊緣淡出提示還有更多；滾輪、觸控板也能捲
   const scs=[...document.querySelectorAll('.sc')],edge=()=>{for(const s of scs){const r=s.scrollWidth-s.clientWidth;s.classList.toggle('ml',r>4&&s.scrollLeft>4);s.classList.toggle('mr',r>4&&s.scrollLeft<r-4)}};for(const s of scs){s.addEventListener('scroll',edge,{passive:true});s.addEventListener('wheel',e=>{if(s.scrollWidth>s.clientWidth+4){s.scrollLeft+=e.deltaX||e.deltaY;e.preventDefault()}},{passive:false})}new ResizeObserver(edge).observe($('dock'));new MutationObserver(()=>{edge();requestAnimationFrame(resize)}).observe(document.body,{attributes:true,attributeFilter:['data-show','data-mode']});
   // 走動
@@ -139,7 +149,7 @@ async function boot(){
     p.x=nx;p.z=nz;p.y=lerp(p.y,eye(),Math.min(1,dt*9));cam.position.copy(p);cam.rotation.order='YXZ';cam.rotation.set(look.x,look.y,0)}
   // ---------- 繪製 ----------
   const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:low>1?0:touch?2:4}),comp=new EffectComposer(renderer,rt),bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.3,.6,.9);comp.addPass(new RenderPass(scene,cam));/* 擋掉不合法的像素，避免光暈把它擴散成整片黑 */const fixp=new ShaderPass({uniforms:{tDiffuse:{value:null},uWB:U.uWB},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;uniform vec3 uWB;varying vec2 vUv;void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;if(any(isnan(c))||any(isinf(c)))c=vec3(.02);c=clamp(c,0.,60.)*uWB;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.14);c=max(c,0.);c*=pow(max(l,1e-4)/.20,.13);vec2 q=vUv-.5;c*=1.-dot(q,q)*.34;gl_FragColor=vec4(c,1.);}'});fixp.material.uniforms.uWB=U.uWB;comp.addPass(fixp);comp.addPass(bloom);const outp=new OutputPass();outp.uniforms.uWB=U.uWB;outp.uniforms.uFx={value:0};outp.material.fragmentShader=outp.material.fragmentShader.replace('uniform sampler2D tDiffuse;','uniform sampler2D tDiffuse;uniform vec3 uWB;uniform float uFx;').replace('gl_FragColor = texture2D( tDiffuse, vUv );','gl_FragColor=texture2D(tDiffuse,vUv);if(uFx>.5){vec3 c=gl_FragColor.rgb;if(!(dot(c,vec3(1.))<1e5))c=vec3(.02);c=clamp(c,0.,60.)*uWB;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.14);c=max(c,0.);c*=pow(max(l,1e-4)/.20,.13);vec2 q=vUv-.5;c*=1.-dot(q,q)*.34;gl_FragColor.rgb=c;}');comp.addPass(outp);comp.renderTarget1.samples=0;
-  let pq=low>1?.7:1,fx=low<3;function resize(){const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),pr=Math.min(devicePixelRatio||1,touch?1.7:2,Math.sqrt((touch?1.25e6:2.6e6)/(w*h)))*pq;st.pr=pr;renderer.setPixelRatio(pr);renderer.setSize(w,h,false);{const q=Math.min(1,1024/Math.max(w*pr*.62,1)),t=wt.getRenderTarget(),a=Math.round(w*pr*.62*q),b=Math.round(h*pr*.62*q);if(t.width!=a||t.height!=b)t.setSize(a,b)}comp.setPixelRatio(pr);comp.setSize(w,h);bloom.resolution.set(w/2,h/2);cam.aspect=w/h;cam.fov=st.mode=='in'?(w<h?78:66):(w<h?54:38);const dk=st.mode=='in'||document.body.classList.contains('clean')?0:$('dock').offsetHeight*.34;cam.setViewOffset(w,h,0,dk,w,h);cam.updateProjectionMatrix();P.u.uP.value=h*pr/(2*Math.tan(cam.fov*Math.PI/360))}addEventListener('resize',()=>{resize();if(!self.__test)draw()});
+  let pq=low>1?.7:1,fx=low<3;function resize(){const w=Math.max(1,$('c').clientWidth||innerWidth),h=Math.max(1,$('c').clientHeight||innerHeight),pr=Math.min(devicePixelRatio||1,touch?1.7:2,Math.sqrt((touch?1.25e6:2.6e6)/(w*h)))*pq;st.pr=pr;renderer.setPixelRatio(pr);renderer.setSize(w,h,false);{const q=Math.min(1,1024/Math.max(w*pr*.62,1)),t=wt.getRenderTarget(),a=Math.round(w*pr*.62*q),b=Math.round(h*pr*.62*q);if(t.width!=a||t.height!=b)t.setSize(a,b)}comp.setPixelRatio(pr);comp.setSize(w,h);bloom.resolution.set(w/2,h/2);cam.aspect=w/h;cam.fov=st.mode=='in'?(w<h?78:66):(w<h?54:38);const dk=st.mode=='in'||document.body.classList.contains('clean')?0:$('dock').offsetHeight*.34;cam.setViewOffset(w,h,0,dk,w,h);cam.updateProjectionMatrix();P.u.uP.value=h*pr/(2*Math.tan(cam.fov*Math.PI/360))}addEventListener('resize',()=>{resize();if(!self.__test)draw()});
   let time=0,sl=0,slow=0,fr=0;const tmp=new THREE.Vector3(),drift=new THREE.Vector2(.13,.27);let lw=0,fl=0,hi=.3;
   const BX=[];{const b=(cx,cz,a,c,y0,y1,m=.55)=>BX.push([cx-a-m,cx+a+m,YB+y0-.2,YB+y1+m,cz-c-m,cz+c+m]);
     for(const q of[[8,8.9,-1,4],[7.6,8.5,4,7.6],[5.9,6.8,7.6,12.5],[4.8,5.7,12.5,16.7],[3.9,4.8,16.7,20.6],[9.5,10.4,3.8,4.6],[9.1,10,7.2,8.4],[7.6,9.6,8.4,9.6],[2.6,10,8,11.2],[7.4,8.3,12.1,13.3],[7.4,2,13,15.2],[1.9,7.6,13,16.6],[6.3,7.2,16.3,17.4],[5.4,6.3,20.2,22],[2.6,5.4,22,24.6]])b(0,0,...q);
