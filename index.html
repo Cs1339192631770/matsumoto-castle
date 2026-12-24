@@ -36,15 +36,21 @@ dialog{background:#191b1e;color:var(--ink);border:0;border-radius:8px;padding:22
 #rt .t{display:flex;align-items:center;flex:1;gap:6px}
 #rw .seg{flex:none}#rw>.sc{flex:1}
 @media(max-width:560px){#rw>.sc{justify-content:space-between}#dock #rw button{padding:0 min(2vw,9px);min-width:27px;font-size:15px}#rw .seg .seg{gap:0}#rw .bar{margin:8px 1px}#tools{max-width:210px}#top p{font-size:14px;line-height:1.5;white-space:pre}}
-@media(min-width:1280px){#dock{width:min(1280px,calc(100% - 40px));display:grid;grid-template-columns:minmax(0,45%) minmax(0,1fr);column-gap:18px}#dock .row{margin:0;border:0;padding:0}#dock #rw,#dock #rt,#dock #rs{margin-top:6px}#dock #rs{grid-column:1/-1;border-top:1px solid var(--line);padding-top:6px}[data-show="1"] #dock .row:first-child{grid-column:1/-1}}
+@media(min-width:1280px){#dock{width:min(1280px,calc(100% - 40px));display:grid;grid-template-columns:minmax(0,45%) minmax(0,1fr);column-gap:18px}#dock .row{margin:0;border:0;padding:0}#dock #rw,#dock #rt,#dock #rs{margin-top:6px}#dock #rs{grid-column:1/-1;border-top:1px solid var(--line);padding-top:6px}[data-show="1"] #pad+.row{grid-column:1/-1}}
 @media(hover:hover) and (pointer:fine){.sc{overflow:visible}.sc,#rw .sc>.seg{flex-wrap:wrap}#dock button:hover:not([aria-pressed=true]){background:rgba(244,241,234,.13)}#showb:hover{filter:brightness(1.12)}}
 .sc.ml{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px);mask-image:linear-gradient(90deg,transparent,#000 34px)}.sc.mr{-webkit-mask-image:linear-gradient(270deg,transparent,#000 34px);mask-image:linear-gradient(270deg,transparent,#000 34px)}.sc.ml.mr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)}
 @media(max-width:640px){#top{padding:12px}#top h1{font-size:26px}#top p{font-size:14px;max-width:15em}#tools{max-width:196px}#tools button{font-size:14px;padding:0 10px}#dock{bottom:10px;padding:6px}#dock button{padding:0 11px;font-size:15px}#times button{padding:0 8px}#info{left:12px;top:122px;width:calc(100% - 24px)}#rt .t #times button{padding:0 10px}}
-@media(max-height:520px){#info{top:70px}#joy{bottom:150px}#rv{display:none}}
+
 /* 避開瀏海、動態島與底部橫條 */
 #top{padding-top:calc(16px + var(--st));padding-left:calc(18px + var(--sl));padding-right:calc(18px + var(--sr))}#dock{bottom:calc(14px + var(--sb)*.7);max-width:calc(100% - 20px - var(--sl) - var(--sr))}
 @media(max-width:640px){#top{padding:calc(12px + var(--st)) 12px 12px}#dock{bottom:calc(10px + var(--sb)*.7)}#info{margin-top:var(--st)}}
+#c{cursor:grab}#c.grab{cursor:grabbing}#pad{display:none;position:absolute;right:0;bottom:calc(100% + 8px);gap:4px;grid-template-columns:44px 44px}#pad button{padding:0!important;width:44px;height:44px;background:var(--pan);display:grid;place-items:center;touch-action:none}#pad button:active{background:var(--ink);color:#141518}#pad svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}@media(any-pointer:coarse){#pad{display:grid}}[data-mode=in] #pad{grid-template-columns:44px 44px!important}[data-mode=in] #pad button:nth-child(n+3){display:none}@media(max-height:520px){#pad{grid-template-columns:repeat(4,44px)}}
+#info{pointer-events:none}#ix{pointer-events:auto}
 .app #fsb{display:none}#fsd ol{margin:12px 0 0;padding-left:1.4em}#fsd li{margin:6px 0}#fsd .two{display:flex;flex-wrap:wrap;gap:8px}#fsd #fsc{background:none;border:1px solid var(--line);color:var(--ink)}
+/* 手機橫放：選單壓成兩排，把畫面讓出來 */
+@media(max-height:520px) and (min-width:560px){#top{padding-top:calc(8px + var(--st))}#top h1{font-size:22px}#top p{font-size:13px;line-height:1.35;margin-top:2px}#tools{max-width:none;flex-wrap:nowrap}#tools button{min-height:36px;font-size:14px;padding:0 10px}
+#dock{width:calc(100% - 20px);max-width:calc(100% - 20px - var(--sl) - var(--sr));bottom:calc(6px + var(--sb)*.6);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:14px;padding:4px 6px}#dock .row,[data-show="1"] #pad+.row{margin:0;border:0;padding:0;grid-column:auto}#dock #rw,#dock #rt,#dock #rs{margin-top:2px;grid-column:auto;border:0;padding:0}#dock #rs{margin-top:0}#dock button{min-height:38px;padding:0 9px;font-size:14px}#dock #rw button{padding:0 7px;min-width:26px}#rw .bar{margin:8px 3px}#dock input[type=range]{height:38px}#clock{width:44px}
+#pad button{width:42px;height:42px;min-height:42px!important}#info{top:54px;left:auto;right:calc(18px + var(--sr));width:310px;padding:9px 14px;margin:0}#info p{font-size:14px;margin-top:4px}#info h2{font-size:18px}#joy{bottom:112px;width:88px;height:88px}#knob{left:21px;top:21px}#fsd{padding:14px 20px}#dlg{max-height:90vh}}
 </style></head><body>
 <canvas id="c" aria-label="松本城 3D 模型，拖曳旋轉、滾輪或雙指縮放"></canvas>
 <div id="labels" hidden></div>
@@ -53,6 +59,7 @@ dialog{background:#191b1e;color:var(--ink);border:0;border-radius:8px;padding:22
 <aside id="info" hidden><h2 id="it"></h2><p id="id"></p><button id="ix" aria-label="關閉說明">✕</button></aside>
 <div id="joy" aria-label="移動搖桿"><i id="knob"></i></div>
 <section id="dock">
+<div id="pad" role="group" aria-label="視角控制"><button data-k="l" aria-label="向左轉"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-k="r" aria-label="向右轉"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button data-k="i" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-k="o" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
 <div class="row"><div class="seg" id="modes"><button data-m="orbit" aria-pressed="true">外觀</button><button data-m="cut" aria-pressed="false">剖面</button><button data-m="in" aria-pressed="false">入城</button></div><button id="showb" aria-pressed="false">光雕秀</button></div>
 <div class="row" id="rs"><div class="seg sc" id="scenes"></div><button id="autob" aria-pressed="true">自動輪播</button></div>
 <div class="row" id="rc"><label for="cut">切開深度</label><input type="range" id="cut" min="0" max="100" value="62"></div>
@@ -62,7 +69,7 @@ dialog{background:#191b1e;color:var(--ink);border:0;border-radius:8px;padding:22
 <div class="row" id="rt"><div class="t"><span id="clock">15:36</span><input type="range" id="hour" min="0" max="23.9" step="0.05" value="15.6" aria-label="時刻"><div class="seg" id="times"><button data-t="dawn">晨</button><button data-t="day">晝</button><button data-t="dusk">夕</button><button data-t="night">夜</button></div></div></div>
 </section>
 <dialog id="dlg"><h2>關於這個模型</h2>
-<p><b>操作：</b>拖曳旋轉，滾輪或雙指縮放；滑鼠指到（或雙指放在）想看的地方再放大，可以貼近到牆面和屋瓦前。「入城」後拖曳轉頭，用左下搖桿或鍵盤 W A S D 走動，下方按鈕換樓層。「全螢幕」可以把畫面放到最大，再按一次或按 Esc 離開。</p>
+<p><b>手機、平板：</b>單指滑動旋轉，雙指縮放或平移，點兩下靠近；也可以按住右下角的箭頭和加減。<b>電腦：</b>拖曳旋轉，滾輪縮放，右鍵拖曳平移，點兩下靠近；觸控板左右滑可以旋轉，鍵盤方向鍵與加減鍵也行。指著想看的地方再放大，可以貼近到牆面和屋瓦前。<b>入城：</b>拖曳轉頭，用左下搖桿或鍵盤 W A S D 走動，下方按鈕換樓層。「全螢幕」可以把畫面放到最大，再按一次或按 Esc 離開。</p>
 <p><b>即時天氣：</b>按「現在」會依松本此刻的實況呈現：氣溫、風、能見度、積雪與天氣取自<a href="https://www.jma.go.jp/bosai/amedas/">日本氣象廳松本觀測站</a>（約 10 分鐘更新，畫面為加工後的表現），雲量取自 <a href="https://api.met.no/">MET Norway</a>（CC BY 4.0），備援為 <a href="https://open-meteo.com/">Open-Meteo</a>。連不上時會以晴天顯示。</p>
 <p><b>光線：</b>太陽、月亮的位置與月相依松本的經緯度與時間計算，天空顏色由大氣散射模型算出。深夜的投光比實際亮一些，方便看清楚。</p>
 <p><b>做法：</b>天守群依公開照片的比例與已知尺寸（大天守高 29.4 公尺、乾小天守約 13.9 公尺、石垣坡度約 57 度、地基 16 根木柱）用程式逐瓦建模，不是實測掃描，細部尺寸與室內陳設為推估與示意。</p>
@@ -73,5 +80,5 @@ dialog{background:#191b1e;color:var(--ink);border:0;border-radius:8px;padding:22
 <div id="load"><h2>松本城</h2><p id="ltxt">準備中</p><div><i id="bar"></i></div></div>
 <script>/* iOS 16.3 以前的 Safari 不認得 importmap，補上 */if(!(HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap'))){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/es-module-shims@1.10.1/dist/es-module-shims.js';s.async=true;document.head.appendChild(s)}</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="./main.js?v=10"></script>
+<script type="module" src="./main.js?v=11"></script>
 </body></html>
